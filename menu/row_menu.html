@@ -1,0 +1,9 @@
+<div class="inline-flex">
+  <button type="button" title="{{ Label }}" aria-label="{{ Label }}" aria-haspopup="menu"
+    onclick="const m = this.nextElementSibling; m.togglePopover(); if (!m.matches(':popover-open')) return; const b = this.getBoundingClientRect(), r = m.getBoundingClientRect(); m.style.left = Math.max(8, b.right - r.width) + 'px'; m.style.top = (b.bottom + 4 + r.height > innerHeight ? Math.max(8, b.top - 4 - r.height) : b.bottom + 4) + 'px'"
+    class="lu-menu-trigger">{{ Icon }}</button>
+  <div popover role="menu" class="lu-menu"
+    onclick="if (event.target.closest('.lu-menu-item:not([aria-disabled])')) this.hidePopover()">
+    {{ Children }}
+  </div>
+</div>

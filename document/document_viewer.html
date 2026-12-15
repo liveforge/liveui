@@ -1,0 +1,14 @@
+<span class="contents" data-lu-document-viewer>
+  <script setup>
+    import Dialog from "github.com/paulmanoni/liveui/dialog"
+  </script>
+  <button type="button" @click="Show" class="{{ Variant == "link" ? "lu-link" : "lu-button-secondary" }}">{{ Icon }}{{ Label }}</button>
+  <Dialog :open="Open" size="full" body-class="p-0">
+    <slot:title>{{ Heading }}</slot:title>
+    <iframe src="{{ Src }}" title="{{ Heading }}" class="block h-[75dvh] w-full border-0 bg-muted"></iframe>
+    <slot:footer>
+      <a href="{{ Src }}" target="_blank" rel="noopener" class="lu-button-secondary">Open in new tab</a>
+      <button type="button" class="lu-button min-w-24" data-close>Close</button>
+    </slot:footer>
+  </Dialog>
+</span>

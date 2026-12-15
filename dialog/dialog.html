@@ -1,0 +1,22 @@
+<dialog
+  class="lu-dialog {{ Width }}"
+  data-lu-dialog
+  data-backdrop="{{ Backdrop }}"
+>
+  <div class="lu-dialog-header">
+    <div class="flex min-w-0 flex-col gap-1">
+      <h2 class="lu-dialog-title">{{ Title }}</h2>
+      {{ if Description != "" }}<p class="lu-dialog-description">{{ Description }}</p>{{ end }}
+    </div>
+    <button type="button" class="lu-dialog-close" data-close aria-label="Close">{{ CloseIcon }}</button>
+  </div>
+  <div class="lu-dialog-body{{ BodyClass != "" ? " " + BodyClass : "" }}">{{ Children }}</div>
+  {{ if Footer != "" }}<div class="lu-dialog-footer">{{ Footer }}</div>{{ end }}
+</dialog>
+
+<script setup lang="ts">
+  import { openDialog, show } from "../js/dialog";
+
+  onMount(() => openDialog(el as HTMLDialogElement, () => set("open", false)));
+  onUpdate(() => show(el as HTMLDialogElement));
+</script>

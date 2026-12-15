@@ -1,0 +1,30 @@
+{
+  "name": "liveui",
+  "version": "0.1.0",
+  "description": "Reusable components for laravel-go-liveview",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/paulmanoni/liveui.git"
+  },
+  "style": "css/liveui.css",
+  "exports": {
+    "./css": {
+      "style": "./css/liveui.css",
+      "default": "./css/liveui.css"
+    },
+    "./css/theme.css": {
+      "style": "./css/theme.css",
+      "default": "./css/theme.css"
+    },
+    "./js/*": "./js/*",
+    "./live-kit.json": "./live-kit.json"
+  },
+  "dependencies": {
+    "sweetalert2": "^11.22.0"
+  },
+  "peerDependencies": {
+    "laravel-go-liveview": "*",
+    "tailwindcss": "^4"
+  }
+}
