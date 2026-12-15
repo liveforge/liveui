@@ -160,11 +160,34 @@ The frame of a table searched, sorted and paged on the server: a search box, hea
 
 ```html
 <DataTable :columns="Columns" :query="Query" :total="Total" noun="order" @query="Load">
-  {{ for _, o := range Orders }}<tr><td>{{ o.Customer }}</td><td>{{ o.Amount() }}</td></tr>{{ end }}
+  <slot:header>
+    <div class="lu-card-heading">
+      <h2 class="lu-card-title">Orders</h2>
+      <p class="lu-card-description">Every order from the online store.</p>
+    </div>
+  </slot:header>
+  <slot:toolbar>
+    <Button variant="outline" size="sm">Export</Button>
+    <Button size="sm" @click="New">New order</Button>
+  </slot:toolbar>
+
+  {{ for _, o := range Orders }}
+    <tr>
+      <td>{{ o.Customer }}</td>
+      <td class="lu-num">{{ o.Amount() }}</td>
+      <td><Badge :tone="o.Tone()">{{ o.Status }}</Badge></td>
+    </tr>
+  {{ end }}
+
+  <slot:empty>
+    <Empty title="No orders match" description="Try another customer, product or city." />
+  </slot:empty>
 </DataTable>
 ```
 
-`:columns` (`[]components.Column{Key, Label, Sortable, Numeric}`) · `:query` (`components.TableQuery`: search, sort, desc, page, per page) · `total` · `title`, `description` · `searchable` · `placeholder` · `noun` (named and made plural in "Showing 1–10 of 57 orders") · `empty-title`, `empty-text` · `sizes` · `<slot:toolbar>`, `<slot:header>`, `<slot:empty>`, `<slot:footer>`. `components.QueryOf(url.Values)` and `query.Values()` keep it in the URL; the example's Tables page is the reference.
+The rows are the default slot, one `<tr>` each. `<slot:header>` holds the title (or pass `title` and `description` for the plain one), `<slot:toolbar>` the buttons beside it, `<slot:empty>` what shows with no rows (by default `empty-title` and `empty-text`), and `<slot:footer>` replaces the "Showing 1–10 of 57 orders" line; rows per page and the pager stay.
+
+`:columns` (`[]components.Column{Key, Label, Sortable, Numeric}`) · `:query` (`components.TableQuery`: search, sort, desc, page, per page) · `total` · `title`, `description` · `searchable` · `placeholder` · `noun` (named and made plural in "Showing 1–10 of 57 orders") · `empty-title`, `empty-text` · `sizes` · the slots above. `components.QueryOf(url.Values)` and `query.Values()` keep it in the URL; the example's Tables page is the reference.
 
 ## Examples
 

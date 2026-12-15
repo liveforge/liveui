@@ -171,7 +171,7 @@ func TestTheDataTablePagesSortsAndSearchesOnTheServer(t *testing.T) {
 		t.Errorf("search: %d rows", n)
 	}
 	page = page.Find(".lu-data-table input[name=q]").Fill("nobody at all")
-	page.AssertSee("No matches")
+	page.AssertSee("No orders match").AssertSee("Try another customer")
 
 	// The URL opens the table as it was.
 	again := livetest.Visit(t, client, "/tables?sort=customer&page=2&per_page=25")

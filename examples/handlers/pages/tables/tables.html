@@ -3,13 +3,25 @@
     import Badge from "github.com/liveforge/liveui/components"
     import Button from "github.com/liveforge/liveui/components"
     import DataTable from "github.com/liveforge/liveui/components"
+    import Empty from "github.com/liveforge/liveui/components"
   </script>
 
   <a class="lu-link text-sm" href='{{ route "home" false }}'>← Components</a>
 
-  <DataTable title="Orders" description="Every order from the online store." noun="order"
-    :columns="Columns" :query="Query" :total="Total" @query="Load" placeholder="Search customer, product, city or number">
-    <slot:toolbar><Button variant="outline" size="sm">Export</Button></slot:toolbar>
+  <DataTable noun="order" :columns="Columns" :query="Query" :total="Total" @query="Load" placeholder="Search customer, product, city or number">
+    <slot:header>
+      <div class="lu-card-heading">
+        <h2 class="lu-card-title">Orders</h2>
+        <p class="lu-card-description">Every order from the online store.</p>
+      </div>
+    </slot:header>
+    <slot:toolbar>
+      <Button variant="outline" size="sm">Export</Button>
+      <Button size="sm">New order</Button>
+    </slot:toolbar>
+    <slot:empty>
+      <Empty title="No orders match" description="Try another customer, product or city." />
+    </slot:empty>
     {{ for _, o := range Rows }}
       <tr>
         <td><div class="font-medium">{{ o.Customer }}</div><div class="text-xs text-muted-foreground tabular-nums">#{{ o.ID }}</div></td>
