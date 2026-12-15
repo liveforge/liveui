@@ -136,4 +136,10 @@
     .lu-field-error {
         @apply text-[0.8125rem] font-medium text-destructive;
     }
+    /* Hidden while the field is edited, it keeps its space so nothing
+       below it moves. */
+    .lu-field-error[hidden] {
+        display: block;
+        visibility: hidden;
+    }
 }
