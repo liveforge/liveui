@@ -8,6 +8,7 @@
   {{ end }}
   <div class="lu-input{{ Disabled ? " lu-input-disabled" : "" }}{{ if $msg }} lu-input-invalid{{ end }}">
     {{ if Prefix != "" }}<span class="lu-input-affix">{{ Prefix }}</span>{{ end }}
+    {{ if Start != "" }}<span class="lu-input-addon lu-input-start">{{ Start }}</span>{{ end }}
     {{ if Picks }}
       <DatePicker :mode="Mode" :id="InputID" :name="Name" :value="Value" :min="Min" :max="Max"
         :placeholder="Placeholder" :required="Required" :disabled="Disabled" :read-only="ReadOnly"
@@ -29,6 +30,7 @@
       {{ if and (.Note $msg) .InputID }}aria-describedby="{{ InputID }}-note"{{ end }}
     >
     {{ end }}
+    {{ if End != "" }}<span class="lu-input-addon lu-input-end">{{ End }}</span>{{ end }}
     {{ if Suffix != "" }}<span class="lu-input-affix">{{ Suffix }}</span>{{ end }}
   </div>
   {{ with $note := .Note $msg }}

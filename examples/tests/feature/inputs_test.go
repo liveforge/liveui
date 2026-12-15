@@ -17,22 +17,22 @@ func TestInputStates(t *testing.T) {
 	if got := page.Find("label[for=lu-input-phone]").Text(); got != "Phone" {
 		t.Errorf("phone's label %q", got)
 	}
-	if got := page.Find("[data-example=states] .lu-input-affix").Text(); got != "+255" {
+	if got := page.Find("[data-example=states] .lu-input-affix").Text(); got != "+1" {
 		t.Errorf("phone's prefix %q", got)
 	}
-	page.AssertSee("TZS")
-	if got := page.Find("#lu-input-phone-note").Text(); got != "We'll text you when it's ready." {
+	page.AssertSee("USD")
+	if got := page.Find("#lu-input-phone-note").Text(); got != "We'll text you when your order ships." {
 		t.Errorf("phone's hint %q", got)
 	}
 	if page.Find("#lu-input-name").Attr("autocomplete") != "name" {
 		t.Error("autocomplete didn't reach the <input>")
 	}
-	if v := page.Find("#lu-input-salary").Attr("value"); v != "1200000" {
-		t.Errorf("salary value %q", v)
+	if v := page.Find("#lu-input-price").Attr("value"); v != "1200" {
+		t.Errorf("price value %q", v)
 	}
 	for sel, want := range map[string]int{
 		"#lu-input-check[readonly]":             1,
-		"#lu-input-employer[disabled]":          1,
+		"#lu-input-store[disabled]":             1,
 		".lu-input-disabled":                    1,
 		"#lu-input-nin[required][aria-invalid]": 1,
 		".lu-input-invalid":                     1,

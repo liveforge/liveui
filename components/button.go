@@ -31,6 +31,9 @@ type Button struct {
 	// Loading shows the spinner and disables the button until it is false
 	// again, for work that outlasts the click's request.
 	Loading bool
+	// Pressed makes it a toggle button (aria-pressed): On or Off, as in a
+	// ButtonGroup that picks a view. Left empty it's a plain button.
+	Pressed Toggle
 	// Icon (<slot:icon>) goes before the label, Trailing (<slot:trailing>)
 	// after it.
 	Icon     live.Node
@@ -92,3 +95,13 @@ func (ButtonType) Values() []ButtonType { return []ButtonType{Plain, Submit, Res
 
 // Spinner shows while the button is busy.
 func (b *Button) Spinner() template.HTML { return icon.SVG("spinner", "lu-spinner") }
+
+// Toggle is a toggle button's state.
+type Toggle string
+
+const (
+	On  Toggle = "true"  // pressed: the current choice
+	Off Toggle = "false" // not pressed
+)
+
+func (Toggle) Values() []Toggle { return []Toggle{On, Off} }

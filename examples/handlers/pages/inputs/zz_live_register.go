@@ -17,5 +17,5 @@ var _liveFiles embed.FS
 var (
 	_ = _live.Files(_liveFiles)
 	_ = _live.Register[Inputs]()
-	_ = _live.Sends() // what the module's live.Send calls send, for on("Name") in <script setup>
+	_ = _live.Sends("Toast") // what the module's live.Send calls send, for on("Name") in <script setup>
 )

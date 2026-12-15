@@ -1,0 +1,3 @@
+<div class="lu-skeleton-group lu-skeleton-{{ Shape }}" aria-hidden="true">
+  {{ if Shape == "line" }}{{ range $last := .Rows }}<span class="lu-skeleton{{ if $last }} lu-skeleton-last{{ end }}"></span>{{ end }}{{ else }}<span class="lu-skeleton"></span>{{ end }}
+</div>

@@ -1,0 +1,6 @@
+<div class="lu-table-wrap">
+  <table attrs class="lu-table{{ Dense ? " lu-table-dense" : "" }}{{ Striped ? " lu-table-striped" : "" }}">
+    {{ if Caption != "" }}<caption>{{ Caption }}</caption>{{ end }}
+    {{ Children }}
+  </table>
+</div>

@@ -40,6 +40,11 @@ type Input struct {
 	// Min and Max bound a number, or a date or time as ISO (2026-01-01).
 	Min string
 	Max string
+	// Start and End (<slot:start>, <slot:end>) sit inside the box at its
+	// edges: a search icon, a shortcut, a button. With them an Input is an
+	// input group.
+	Start live.Node
+	End   live.Node
 }
 
 // Picks is whether the field is a DatePicker: the date and time types.

@@ -26,9 +26,9 @@ Every change a user can see is checked by eye with the user, not only by tests:
 ## Rules
 
 - **Components follow liveview's rules.** Each is a struct embedding `live.Component` or `live.LiveComponent`, with `<name>.html` beside it in the same package.
-- **Registration files:** `components/zz_live_register.go` registers each component (`//go:embed *.html`, `_live.Files`, one `_live.Register[T]()` each). Add the new type there when you add a component; nothing generates it in the module. In `examples/`, `live register` writes the app's.
+- **Registration files:** `components/zz_live_register.go` registers each component and embeds its templates and setup scripts. Run `go run github.com/liveforge/laravel-go-liveview/cmd/live register` in `components/` after adding one, and again in `examples/` for the app's own; never edit them by hand.
 - **Template syntax:** write templates in liveview's Go syntax (`{{ Title }}`, `{{ if Footer != "" }}`, `{{ for _, x := range Items }}`, `:open="Open"`).
-- **One root element.** A `<script setup>` goes inside the template's root element.
+- **One root element.** A `<script setup>` (inline, or `src="./x.js"` for a long one) follows it. The script's `el` is the element marked `attrs` when there is one (Input's `<input>`, Combobox's `<select>`), else the root: write `el.matches("select") ? el : el.querySelector("select")` and reach the wrapper with `closest`.
 - **Imports:**
   - A kit template imports another kit component by Go package: `import Button from "github.com/liveforge/liveui/components"`. Never use `@/` paths, which mean the app's root.
   - Scripts import each other by relative path. npm packages they need (sweetalert2) go in `package.json` `dependencies`.
@@ -52,10 +52,11 @@ Every change a user can see is checked by eye with the user, not only by tests:
 - **Styling:**
   - Classes the kit defines start with `lu-` (`lu-button`, `lu-input`, `lu-field-error`), so they can't clash with an app's own.
   - Colours come from the shadcn tokens (`background`, `foreground`, `primary`, `muted`, `popover`, `border`, `ring`, `destructive` and their `-foreground` pairs), never hard-coded hex. A token a new style needs goes into `css/theme.css` too.
-  - `css/liveui.css` names `components/` with `@source`, so Tailwind sees the classes its templates use.
+  - Styles live in `css/components/<group>.css` (button, input, date-picker, forms, display, actions), each in `@layer components`; `css/liveui.css` imports them and names `components/` with `@source`, so Tailwind sees the classes its templates use. `TestEveryOptionHasItsStyle` checks each option set's classes exist.
 - **No app concerns.** No feature flags, permissions, routes or Laravel types in the kit. The app decides whether to draw a component and passes URLs as props.
 - **Form fields find their own error.** A component that is a form field (it takes a `Name`) shows the form's error for that name by itself, as Flux, Nuxt UI and shadcn's Form do: its template reads `error .Name .Bag`, an `Error` prop given by the caller wins, `NoError` turns it off and `Bag` picks a named form's errors. Never make the caller pass `:error='error("…")'`. The field marks itself `aria-invalid`, points `aria-describedby` at its message, gives the message `role="alert"`, and lets the error replace its hint; liveview clears all of that while the user edits the field (`data-lv-edited`, so style the invalid look with `:not(:has([data-lv-edited]))`) and focuses the first invalid field after a failed submit. Input is the reference.
 - **Copyable.** `live add` copies a package with the packages it imports from the kit and the scripts its templates load, then rewrites the kit's import paths.
+- **Examples and doc comments use a neutral subject: an online store** (orders, products, customers, suppliers, invoices, deliveries), with placeholder names like Northwind or Contoso and `example.com` addresses. Never recruitment or hiring (applicants, vacancies, employers, permits, interviews, salaries), and nothing tied to one country's government or IDs.
 - **Comments:** keep them few, for a non-obvious why; doc comments on exported types say what the component is and show its use.
 
 ## Versions

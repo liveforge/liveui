@@ -11,13 +11,30 @@ import (
 
 // The templates beside this package's components.
 //
-//go:embed *.html date_picker.js
+//go:embed *.html combobox.js date_picker.js
 var _liveFiles embed.FS
 
 var (
 	_ = _live.Files(_liveFiles)
+	_ = _live.Register[Badge]()
 	_ = _live.Register[Button]()
+	_ = _live.Register[ButtonGroup]()
+	_ = _live.Register[Card]()
+	_ = _live.Register[Checkbox]()
+	_ = _live.Register[Collapsible]()
+	_ = _live.Register[Combobox]()
+	_ = _live.Register[DataTable]()
 	_ = _live.Register[DatePicker]()
+	_ = _live.Register[Empty]()
+	_ = _live.Register[Heading]()
 	_ = _live.Register[Input]()
+	_ = _live.Register[Separator]()
+	_ = _live.Register[Skeleton]()
+	_ = _live.Register[Switch]()
+	_ = _live.Register[Table]()
+	_ = _live.Register[Textarea]()
+	_ = _live.Register[Toaster]()
+	_ = _live.Register[Tooltip]()
+	_ = _live.Register[Typography]()
 	_ = _live.Sends() // what the module's live.Send calls send, for on("Name") in <script setup>
 )

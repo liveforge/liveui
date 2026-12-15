@@ -1,0 +1,24 @@
+{{ $msg := .Message (error .Name .Bag) }}<div class="lu-field lu-combobox-field">
+  {{ if Label != "" }}
+    <label class="lu-label" {{ if InputID != "" }}for="{{ InputID }}"{{ end }}>{{ Label }}{{ if Required }}<span class="lu-required" aria-hidden="true">*</span>{{ end }}</label>
+  {{ end }}
+  <div class="lu-input lu-combobox{{ Disabled ? " lu-input-disabled" : "" }}{{ if $msg }} lu-input-invalid{{ end }}">
+    <select
+      attrs
+      class="lu-combobox-native"
+      {{ if InputID != "" }}id="{{ InputID }}"{{ end }}
+      {{ if Name != "" }}name="{{ Name }}"{{ end }}
+      {{ if Required }}required{{ end }}
+      {{ if Disabled }}disabled{{ end }}
+      {{ if $msg }}aria-invalid="true"{{ end }}
+      {{ if and (.Note $msg) .InputID }}aria-describedby="{{ InputID }}-note"{{ end }}
+    >
+      <option value="">{{ Placeholder }}</option>
+      {{ for _, o := range Choices }}<option value="{{ o.Value }}" {{ if o.Value == Value }}selected{{ end }}>{{ o.Label }}</option>{{ end }}
+    </select>
+  </div>
+  {{ with $note := .Note $msg }}
+    <p class="{{ if $msg }}lu-field-error{{ else }}lu-field-help{{ end }}" {{ if $.InputID }}id="{{ $.InputID }}-note"{{ end }} {{ if $msg }}role="alert"{{ end }}>{{ $note }}</p>
+  {{ end }}
+</div>
+<script setup src="./combobox.js"></script>

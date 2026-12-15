@@ -3,6 +3,7 @@
   class="{{ Classes }}"
   {{ if Disabled || Loading }}disabled{{ end }}
   {{ if Loading }}aria-busy="true"{{ end }}
+  {{ if Pressed != "" }}aria-pressed="{{ Pressed }}"{{ end }}
 >
   <span class="lu-button-spinner" aria-hidden="true">{{ Spinner }}</span>
   {{ if Icon != "" }}<span class="lu-button-lead">{{ Icon }}</span>{{ end }}

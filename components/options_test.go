@@ -2,24 +2,71 @@ package components
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
 
-// Every variant and size but the defaults has its class in the CSS.
+// styles is every stylesheet of the kit, as one text.
+func styles(t *testing.T) string {
+	files, err := filepath.Glob("../css/components/*.css")
+	if err != nil || len(files) == 0 {
+		t.Fatal("no stylesheets", err)
+	}
+	var b strings.Builder
+	for _, f := range files {
+		css, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b.Write(css)
+	}
+	return b.String()
+}
+
+// Every option but a default has its class in the CSS.
 func TestEveryOptionHasItsStyle(t *testing.T) {
-	css, err := os.ReadFile("../css/liveui.css")
-	if err != nil {
-		t.Fatal(err)
+	css := styles(t)
+	has := func(class string) {
+		t.Helper()
+		if !strings.Contains(css, "."+class+" ") && !strings.Contains(css, "."+class+",") && !strings.Contains(css, "."+class+"\n") && !strings.Contains(css, "."+class+":") && !strings.Contains(css, "."+class+"[") {
+			t.Errorf("no .%s in the CSS", class)
+		}
 	}
 	for _, v := range Primary.Values() {
-		if v != Primary && !strings.Contains(string(css), ".lu-button-"+string(v)+" ") && !strings.Contains(string(css), ".lu-button-"+string(v)+" {") {
-			t.Errorf("no .lu-button-%s in liveui.css", v)
+		if v != Primary {
+			has("lu-button-" + string(v))
 		}
 	}
 	for _, s := range Medium.Values() {
-		if s != Medium && !strings.Contains(string(css), ".lu-button-"+string(s)) {
-			t.Errorf("no .lu-button-%s in liveui.css", s)
+		if s != Medium {
+			has("lu-button-" + string(s))
+		}
+	}
+	for _, v := range Neutral.Values() {
+		has("lu-tone-" + string(v))
+	}
+	for _, v := range SoftBadge.Values() {
+		has("lu-badge-" + string(v))
+	}
+	for _, v := range Horizontal.Values() {
+		has("lu-separator-" + string(v))
+		has("lu-button-group-" + string(v))
+	}
+	for _, v := range LineShape.Values() {
+		has("lu-skeleton-" + string(v))
+	}
+	for _, v := range BottomRight.Values() {
+		has("lu-toaster-" + string(v))
+	}
+	for _, v := range BodyText.Values() {
+		switch v {
+		case QuoteText:
+			has("lu-quote")
+		case CodeText:
+			has("lu-code")
+		default:
+			has("lu-text-" + string(v))
 		}
 	}
 }

@@ -6,8 +6,12 @@ package main
 
 import (
 	_ "app/handlers/layouts"
+	_ "app/handlers/pages/actions"
 	_ "app/handlers/pages/buttons"
 	_ "app/handlers/pages/dates"
+	_ "app/handlers/pages/display"
+	_ "app/handlers/pages/fields"
 	_ "app/handlers/pages/home"
 	_ "app/handlers/pages/inputs"
+	_ "app/handlers/pages/tables"
 )
