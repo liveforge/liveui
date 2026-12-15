@@ -26,7 +26,7 @@ Import a component in a template by its package and name, and the package once i
 </script>
 
 <form @submit="Save">
-  <Input label="Email" name="email" type="email" required :error='error("email")' help="We'll send the receipt here." />
+  <Input label="Email" name="email" type="email" required help="We'll send the receipt here." />
   <Button type="submit">Save</Button>
 </form>
 ```
@@ -45,7 +45,9 @@ A button shows a spinner by itself while its request runs (liveview marks it `ar
 
 ## Input
 
-`label` · `name` · `type` (text by default) · `value` · `placeholder` · `help` · `error` · `required` · `disabled` · `read-only` · `prefix`, `suffix` (text inside the field's edges, such as `+255` or `TZS`) · `id` (from `name` by default). Other attributes (`autocomplete`, `min`, `@input`) land on the `<input>`. The label, hint and error are linked to the input for screen readers; an error replaces the hint and marks the field invalid.
+`label` · `name` · `type` (text, email, password, number, tel, url, search, date) · `value` · `placeholder` · `help` · `error` · `no-error` · `bag` · `required` · `disabled` · `read-only` · `prefix`, `suffix` (text inside the field's edges, such as `+255` or `TZS`) · `id` (from `name` by default). Other attributes (`autocomplete`, `min`, `@input`) land on the `<input>`. The label, hint and error are linked to the input for screen readers; an error replaces the hint and marks the field invalid.
+
+An Input shows the form's error for its `name` by itself, from validation or the handler's `live.Invalid`: no `error` to pass. `error="…"` sets one by hand and wins, `no-error` turns it off, and `bag="login"` reads a named form's errors. With liveview v0.20.0 or later, editing the field also clears its error until the next submit, and a failed submit focuses the first invalid field.
 
 ## Examples
 

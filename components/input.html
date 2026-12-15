@@ -1,8 +1,8 @@
-<div class="lu-field">
+{{ $msg := .Message (error .Name .Bag) }}<div class="lu-field">
   {{ if Label != "" }}
     <label class="lu-label" {{ if InputID != "" }}for="{{ InputID }}"{{ end }}>{{ Label }}{{ if Required }}<span class="lu-required" aria-hidden="true">*</span>{{ end }}</label>
   {{ end }}
-  <div class="lu-input{{ Disabled ? " lu-input-disabled" : "" }}{{ Invalid ? " lu-input-invalid" : "" }}">
+  <div class="lu-input{{ Disabled ? " lu-input-disabled" : "" }}{{ if $msg }} lu-input-invalid{{ end }}">
     {{ if Prefix != "" }}<span class="lu-input-affix">{{ Prefix }}</span>{{ end }}
     <input
       attrs
@@ -14,12 +14,12 @@
       {{ if Required }}required{{ end }}
       {{ if Disabled }}disabled{{ end }}
       {{ if ReadOnly }}readonly{{ end }}
-      {{ if Invalid }}aria-invalid="true"{{ end }}
-      {{ if Note != "" && InputID != "" }}aria-describedby="{{ InputID }}-note"{{ end }}
+      {{ if $msg }}aria-invalid="true"{{ end }}
+      {{ if and (.Note $msg) .InputID }}aria-describedby="{{ InputID }}-note"{{ end }}
     >
     {{ if Suffix != "" }}<span class="lu-input-affix">{{ Suffix }}</span>{{ end }}
   </div>
-  {{ if Note != "" }}
-    <p class="{{ Invalid ? "lu-field-error" : "lu-field-help" }}" {{ if InputID != "" }}id="{{ InputID }}-note"{{ end }} {{ if Invalid }}role="alert"{{ end }}>{{ Note }}</p>
+  {{ with $note := .Note $msg }}
+    <p class="{{ if $msg }}lu-field-error{{ else }}lu-field-help{{ end }}" {{ if $.InputID }}id="{{ $.InputID }}-note"{{ end }} {{ if $msg }}role="alert"{{ end }}>{{ $note }}</p>
   {{ end }}
 </div>

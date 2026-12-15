@@ -21,9 +21,13 @@ type Input struct {
 	Placeholder string
 	// Help is a hint under the field, hidden while there's an Error.
 	Help string
-	// Error is the field's error, such as error("email"); it marks the
-	// field invalid and replaces the hint.
+	// Error is the field's error. Left out, the field shows the form's
+	// error for its Name, as the handler or validation returned it; NoError
+	// turns that off, and Bag picks the form's error bag when a page has
+	// two forms with the same field names.
 	Error    string
+	NoError  bool
+	Bag      string
 	Required bool
 	Disabled bool
 	ReadOnly bool
@@ -46,13 +50,19 @@ func (i *Input) InputID() string {
 	return ""
 }
 
-// Invalid is whether the field has an error.
-func (i *Input) Invalid() bool { return i.Error != "" }
+// Message is the field's error: Error when given, else formError, the
+// form's error for its Name.
+func (i *Input) Message(formError string) string {
+	if i.Error != "" || i.NoError {
+		return i.Error
+	}
+	return formError
+}
 
 // Note is what's under the field: its error, else its hint.
-func (i *Input) Note() string {
-	if i.Error != "" {
-		return i.Error
+func (i *Input) Note(msg string) string {
+	if msg != "" {
+		return msg
 	}
 	return i.Help
 }
