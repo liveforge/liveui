@@ -1,0 +1,11 @@
+<button
+  type="{{ Type }}"
+  class="{{ Classes }}"
+  {{ if Disabled || Loading }}disabled{{ end }}
+  {{ if Loading }}aria-busy="true"{{ end }}
+>
+  <span class="lu-button-spinner" aria-hidden="true">{{ Spinner }}</span>
+  {{ if Icon != "" }}<span class="lu-button-lead">{{ Icon }}</span>{{ end }}
+  {{ Children }}
+  {{ if Trailing != "" }}<span class="lu-button-trail">{{ Trailing }}</span>{{ end }}
+</button>

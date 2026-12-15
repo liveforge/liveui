@@ -1,134 +1,63 @@
 # liveui
 
-Reusable components for [laravel-go-liveview](https://github.com/liveforge/laravel-go-liveview):
-
-| Package | Components |
-|---|---|
-| `github.com/liveforge/liveui/dialog` | `Dialog` (a modal), `ConfirmAction` (asks, then sends a request) |
-| `github.com/liveforge/liveui/menu` | `RowMenu` (a row's actions popover) |
-| `github.com/liveforge/liveui/feedback` | `EmptyState`, `TableSkeleton` |
-| `github.com/liveforge/liveui/document` | `DocumentViewer` (a document in the dialog) |
-
-Badges are CSS: `<span class="lu-badge lu-badge-success">Approved</span>`
-(neutral, info, warning, success, danger).
-
-liveui is one repository that is both a Go module (the components and
-their templates) and an npm package (their scripts and styles), at the
-same version. It needs laravel-go-liveview v0.18.12 or later, with Vite
-and Tailwind v4.
+Components for [laravel-go-liveview](https://github.com/liveforge/laravel-go-liveview): **Button** and **Input**, more to come. They're live components with their templates and styles, so a page uses them like its own.
 
 ## Install
 
-Go:
-
 ```sh
-go get github.com/liveforge/liveui@main
+go get github.com/liveforge/liveui
+npm install github:liveforge/liveui
 ```
 
-npm:
-
-```sh
-npm install github:liveforge/liveui#main
-```
-
-In `resources/css/app.css`, after Tailwind:
+In the app's stylesheet, after Tailwind:
 
 ```css
 @import "tailwindcss";
-@import "liveui/css/theme.css"; /* only if the app has no shadcn colour tokens */
+@import "liveui/css/theme.css"; /* default colours; leave out when the app has shadcn tokens */
 @import "liveui/css";
 ```
 
-`liveui/css` uses the shadcn tokens (`background`, `foreground`,
-`primary`, `muted`, `popover`, `border`, `ring`, `destructive` and their
-`-foreground` pairs); `theme.css` supplies defaults for an app without
-them.
-
-Import each package you use once in Go, so its components register. A
-blank import is enough, for example in `handlers/pages/live.go`:
-
-```go
-import (
-	_ "github.com/liveforge/liveui/dialog"
-	_ "github.com/liveforge/liveui/menu"
-)
-```
-
-## Use
-
-A template imports a component by its Go package and name:
+Import a component in a template by its package and name, and the package once in Go so it registers:
 
 ```html
-<main>
-  <script setup>
-    import Dialog from "github.com/liveforge/liveui/dialog"
-  </script>
+<script setup>
+  import Button from "github.com/liveforge/liveui/components"
+  import Input from "github.com/liveforge/liveui/components"
+</script>
 
-  <button class="lu-button" @click="Show">Edit</button>
-  <Dialog :open="Showing" size="sm">
-    <slot:title>Edit profile</slot:title>
-    <slot:description>Changes save when you press Save.</slot:description>
-    …the body…
-    <slot:footer>
-      <button type="button" class="lu-button-secondary" data-close>Cancel</button>
-    </slot:footer>
-  </Dialog>
-</main>
+<form @submit="Save">
+  <Input label="Email" name="email" type="email" required :error='error("email")' help="We'll send the receipt here." />
+  <Button type="submit">Save</Button>
+</form>
 ```
 
 ```go
-type Profile struct {
-	live.LiveComponent
-	Showing live.State[bool]
-}
-
-func (p *Profile) Show(context.Context) error { p.Showing.Set(true); return nil }
+import _ "github.com/liveforge/liveui/components"
 ```
 
-The dialog closes itself (Escape, its ×, a `data-close` button) by
-setting `Showing` false; no Close handler is needed.
+To change a component as the app's own, copy it in: `laravel live:add button` (`--list`, `--dry-run`).
 
-If the app has a component of the same name, import the kit's with
-`Liveui` in front: `import LiveuiDialog from "github.com/liveforge/liveui/dialog"`.
+## Button
 
-`internal/gallery/gallery.html` uses every component.
+`variant` primary (default), secondary, outline, ghost, destructive, link · `size` sm, md, lg, icon · `type` button (default), submit, reset · `disabled` · `loading` · `<slot:icon>` before the label, `<slot:trailing>` after it. Other attributes (`@click`, `name`, `value`, `data-close`) land on the `<button>`.
 
-### ConfirmAction
+A button shows a spinner by itself while its request runs (liveview marks it `aria-busy`), and a submit button while its form sends. `loading` holds the spinner for work the server tracks beyond the click.
 
-```html
-<ConfirmAction :open="Deleting" :action="DeleteURL" label="Delete" tone="destructive" @success="Deleted">
-  <slot:title>Delete {{ Name }}?</slot:title>
-  This can’t be undone.
-</ConfirmAction>
-```
+## Input
 
-It asks in a SweetAlert, sends `method` (delete by default) to `action`
-with the XSRF header, shows a 422's message in the alert, and emits
-`success` when done.
+`label` · `name` · `type` (text by default) · `value` · `placeholder` · `help` · `error` · `required` · `disabled` · `read-only` · `prefix`, `suffix` (text inside the field's edges, such as `+255` or `TZS`) · `id` (from `name` by default). Other attributes (`autocomplete`, `min`, `@input`) land on the `<input>`. The label, hint and error are linked to the input for screen readers; an error replaces the hint and marks the field invalid.
 
-### RowMenu
+## Examples
 
-```html
-<RowMenu>
-  <a href="…" class="lu-menu-item lu-menu-item-primary">View</a>
-  <button type="button" class="lu-menu-item" @click="Edit(row.ID)">Edit</button>
-  <div class="lu-menu-separator"></div>
-  <button type="button" class="lu-menu-item lu-menu-item-destructive" @click="Delete(row.ID)">Delete</button>
-</RowMenu>
-```
-
-### EmptyState, TableSkeleton, DocumentViewer
-
-```html
-<EmptyState title="No permits" text="Register one to see it here." />
-<TableSkeleton rows="5" />
-<DocumentViewer :src="PdfURL" title="Permit" label="View permit" variant="link" />
-```
-
-## Develop
+`examples/` is a Laravel for Go app with a page for each component in each of its variants and states, and tests for them:
 
 ```sh
-go test ./...
+cd examples
+npm install && npm run build
+go run . serve        # http://localhost:8000
+go test ./tests/...
 ```
 
-The tests render `internal/gallery`.
+## Versions
+
+One tag, `vX.Y.Z`, versions the Go module and the npm package (`github:liveforge/liveui#vX.Y.Z`). `laravel live:upgrade` moves liveui with liveview.

@@ -1,6 +1,6 @@
 # liveui
 
-A kit of reusable components for [laravel-go-liveview](https://github.com/liveforge/laravel-go-liveview). Apps import them by Go package (`import Dialog from "github.com/liveforge/liveui/dialog"`) or copy them in with `live add`.
+A kit of reusable components for [laravel-go-liveview](https://github.com/liveforge/laravel-go-liveview). Apps import them by Go package (`import Button from "github.com/liveforge/liveui/components"`) or copy them in with `live add`.
 
 One repository is two packages at the same version:
 
@@ -9,29 +9,38 @@ One repository is two packages at the same version:
 
 ## Layout
 
-- `dialog/`, `menu/`, `feedback/`, `document/`: components, grouped by domain. A package holds a few related components, not one each.
+- `components/`: every component, in one package. A component is `<name>.go` and `<name>.html` side by side.
 - `internal/icon`: the SVG icons the components draw. Kit templates can't rely on an app's `icon` helper, so a component exposes a method returning `icon.SVG(...)`.
-- `internal/gallery`: a page using every component. The tests render it; keep it showing each component and each of its states.
-- `js/`: scripts the templates' `<script setup>` load, by relative path (`../js/dialog`).
+- `examples/`: a Laravel for Go app (its own `go.mod`, liveui from `../`, the npm package from `file:..`) with one page per component showing each variant and state, and feature tests in `examples/tests/feature`. Keep a component's page and tests in step with it.
+- `js/` (when a component needs a script): loaded by relative path from a template's `<script setup>`.
 - `css/liveui.css`: the components' classes. `css/theme.css` supplies default colour tokens for apps without their own.
+
+## Working on a component
+
+Every change a user can see is checked by eye with the user, not only by tests:
+
+1. Run the example app (`cd examples && npm run build && go run . serve --port 8766`, or `laravel live:dev`) and open the component's page in the built-in browser (the Browser pane: `preview_start` with the page's URL), brought to the front so the user sees it.
+2. Show the one component being worked on: its page, and the state that changed (click it into loading, submit the form so the error shows).
+3. Ask the user how it feels and what to change (look, spacing, states, wording) before moving on to the next component or calling it done. Apply the feedback and show it again.
 
 ## Rules
 
 - **Components follow liveview's rules.** Each is a struct embedding `live.Component` or `live.LiveComponent`, with `<name>.html` beside it in the same package.
-- **Registration files:** every package commits a `zz_live_register.go` (`//go:embed *.html`, `_live.Files`, one `_live.Register[T]()` per component). Add the new type there when you add a component; nothing generates it in this repo.
+- **Registration files:** `components/zz_live_register.go` registers each component (`//go:embed *.html`, `_live.Files`, one `_live.Register[T]()` each). Add the new type there when you add a component; nothing generates it in the module. In `examples/`, `live register` writes the app's.
 - **Template syntax:** write templates in liveview's Go syntax (`{{ Title }}`, `{{ if Footer != "" }}`, `{{ for _, x := range Items }}`, `:open="Open"`).
 - **One root element.** A `<script setup>` goes inside the template's root element.
 - **Imports:**
-  - A kit template imports another kit component by Go package: `import Dialog from "github.com/liveforge/liveui/dialog"`. Never use `@/` paths, which mean the app's root.
+  - A kit template imports another kit component by Go package: `import Button from "github.com/liveforge/liveui/components"`. Never use `@/` paths, which mean the app's root.
   - Scripts import each other by relative path. npm packages they need (sweetalert2) go in `package.json` `dependencies`.
-- **Text is the caller's.** Titles, descriptions and button labels a dialog shows are slots (`<slot:title>`, `<slot:description>`, `<slot:footer>`) or props, never strings built in Go.
+- **Text is the caller's.** Labels, hints and other words a component shows are slots (`<slot:icon>`, children) or props, never strings built in Go.
 - **State:** what holds a component open is a `live.State[bool]` passed as `:open`, tagged `live:",show"`. The component closes itself by setting it false (the script's `set("open", false)`), so callers write no Close handler.
 - **Styling:**
-  - Classes the kit defines start with `lu-` (`lu-dialog`, `lu-menu-item`, `lu-badge-success`), so they can't clash with an app's own.
+  - Classes the kit defines start with `lu-` (`lu-button`, `lu-input`, `lu-field-error`), so they can't clash with an app's own.
   - Colours come from the shadcn tokens (`background`, `foreground`, `primary`, `muted`, `popover`, `border`, `ring`, `destructive` and their `-foreground` pairs), never hard-coded hex. A token a new style needs goes into `css/theme.css` too.
-  - `css/liveui.css` lists each component folder with `@source`, so Tailwind sees the classes its templates use: add a new folder there.
+  - `css/liveui.css` names `components/` with `@source`, so Tailwind sees the classes its templates use.
 - **No app concerns.** No feature flags, permissions, routes or Laravel types in the kit. The app decides whether to draw a component and passes URLs as props.
-- **Copyable.** `live add` copies a package with the packages it imports from the kit and the scripts its templates load, then rewrites the kit's import paths. Keep each package self-contained apart from those imports, and don't reach into another package's files.
+- **Template variables:** don't use `{{ $x := … }}` read in a later action inside a component; liveview's change tracking misses it and the update fails. Use a method (`Invalid`, `Note`) instead.
+- **Copyable.** `live add` copies a package with the packages it imports from the kit and the scripts its templates load, then rewrites the kit's import paths.
 - **Comments:** keep them few, for a non-obvious why; doc comments on exported types say what the component is and show its use.
 
 ## Versions
@@ -44,8 +53,8 @@ One repository is two packages at the same version:
 ```sh
 gofmt -l .
 go vet ./...
-go test ./...
+cd examples && live test ./tests/feature
 npm pack --dry-run
 ```
 
-The tests render `internal/gallery` with `livetest` and `Config{Vite: true}`, since the kit's scripts are TypeScript. A change to a script or the CSS is checked in a real app: install the kit from a packed tarball (`npm pack`, then `npm install <tgz>`; a `file:` link makes Vite resolve the kit's own imports from outside `node_modules`), then run `npm run build` and open the page.
+The example app's feature tests render each component's page with `livetest`. A change to a style is checked in the browser as above.

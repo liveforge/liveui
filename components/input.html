@@ -1,0 +1,25 @@
+<div class="lu-field">
+  {{ if Label != "" }}
+    <label class="lu-label" {{ if InputID != "" }}for="{{ InputID }}"{{ end }}>{{ Label }}{{ if Required }}<span class="lu-required" aria-hidden="true">*</span>{{ end }}</label>
+  {{ end }}
+  <div class="lu-input{{ Disabled ? " lu-input-disabled" : "" }}{{ Invalid ? " lu-input-invalid" : "" }}">
+    {{ if Prefix != "" }}<span class="lu-input-affix">{{ Prefix }}</span>{{ end }}
+    <input
+      attrs
+      type="{{ Type }}"
+      {{ if InputID != "" }}id="{{ InputID }}"{{ end }}
+      {{ if Name != "" }}name="{{ Name }}"{{ end }}
+      {{ if Value != "" }}value="{{ Value }}"{{ end }}
+      {{ if Placeholder != "" }}placeholder="{{ Placeholder }}"{{ end }}
+      {{ if Required }}required{{ end }}
+      {{ if Disabled }}disabled{{ end }}
+      {{ if ReadOnly }}readonly{{ end }}
+      {{ if Invalid }}aria-invalid="true"{{ end }}
+      {{ if Note != "" && InputID != "" }}aria-describedby="{{ InputID }}-note"{{ end }}
+    >
+    {{ if Suffix != "" }}<span class="lu-input-affix">{{ Suffix }}</span>{{ end }}
+  </div>
+  {{ if Note != "" }}
+    <p class="{{ Invalid ? "lu-field-error" : "lu-field-help" }}" {{ if InputID != "" }}id="{{ InputID }}-note"{{ end }} {{ if Invalid }}role="alert"{{ end }}>{{ Note }}</p>
+  {{ end }}
+</div>

@@ -1,0 +1,60 @@
+package components
+
+import live "github.com/liveforge/laravel-go-liveview"
+
+// Input is a labelled text field: its label, the <input>, and below it a
+// hint or its error. In a form sent with @submit, pass the error the
+// handler returned for the field with the error helper. Attributes the
+// caller adds (@input, autocomplete, min, maxlength) land on the <input>.
+//
+//	<form @submit="Save">
+//	  <Input label="Email" name="email" type="email" required :error='error("email")'
+//	         help="We'll send the receipt here." />
+//	  <Input label="Phone" name="phone" prefix="+255" />
+//	</form>
+type Input struct {
+	live.Component
+	Label string
+	Name  string
+	// Type is the input's type: text (the default), email, password,
+	// number, tel, url, search or date.
+	Type        string `default:"text"`
+	Value       string
+	Placeholder string
+	// Help is a hint under the field, hidden while there's an Error.
+	Help string
+	// Error is the field's error, such as error("email"); it marks the
+	// field invalid and replaces the hint.
+	Error    string
+	Required bool
+	Disabled bool
+	ReadOnly bool
+	// Prefix and Suffix are text inside the field's edges, such as a
+	// currency or a unit.
+	Prefix string
+	Suffix string
+	// ID is the input's id; it defaults to one made from Name.
+	ID string
+}
+
+// InputID is the <input>'s id, which the label and the hint point at.
+func (i *Input) InputID() string {
+	if i.ID != "" {
+		return i.ID
+	}
+	if i.Name != "" {
+		return "lu-input-" + i.Name
+	}
+	return ""
+}
+
+// Invalid is whether the field has an error.
+func (i *Input) Invalid() bool { return i.Error != "" }
+
+// Note is what's under the field: its error, else its hint.
+func (i *Input) Note() string {
+	if i.Error != "" {
+		return i.Error
+	}
+	return i.Help
+}
