@@ -13,6 +13,7 @@ import (
 	_ "app/handlers/pages/fields"
 	_ "app/handlers/pages/home"
 	_ "app/handlers/pages/inputs"
+	_ "app/handlers/pages/layout"
 	_ "app/handlers/pages/overlays"
 	_ "app/handlers/pages/tables"
 )

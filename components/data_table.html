@@ -33,7 +33,12 @@
           </tr>
         </thead>
         <tbody>
-          {{ if Total > 0 }}{{ Children }}{{ else }}
+          {{ if Total > 0 }}
+            {{ for _, row := range Items() }}
+              <tr>{{ for _, column := range Columns }}<td class="{{ column.Numeric ? "lu-num " : "" }}{{ column.Class }}">{{ CellOf(column, row) }}</td>{{ end }}</tr>
+            {{ end }}
+            {{ Children }}
+          {{ else }}
             <tr class="lu-data-table-empty">
               <td colspan="{{ len(Columns) }}">
                 {{ if Empty != "" }}{{ Empty }}{{ else }}
@@ -60,7 +65,7 @@
     <div class="lu-data-table-foot">
       <div class="lu-data-table-summary">
         {{ if Footer != "" }}<span>{{ Footer }}</span>{{ else }}
-          <span><b>{{ From }}–{{ To }}</b> of <b>{{ Total }}</b> {{ Rows }}</span>
+          <span><b>{{ From }}–{{ To }}</b> of <b>{{ Total }}</b> {{ Counted }}</span>
         {{ end }}
         {{ if Resizable }}
           <label class="lu-data-table-size">
