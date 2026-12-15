@@ -2,6 +2,10 @@
 
 A kit of reusable components for [laravel-go-liveview](https://github.com/liveforge/laravel-go-liveview). Apps import them by Go package (`import Button from "github.com/liveforge/liveui/components"`) or copy them in with `live add`.
 
+## What it is for
+
+liveview pages need the same parts again and again: buttons, fields, dialogs, menus, tables. Without a kit each app hand-builds them per page, and they drift apart in look, accessibility and behaviour. liveui is that set built once, the way shadcn/ui is for React: server-rendered components that work without JavaScript first, with scripts adding the rest, styled with Tailwind and the app's own colour tokens, and copyable into an app (`live add`) when it needs its own version. An app should never have to write the markup of a common control itself.
+
 One repository is two packages at the same version:
 
 - **The Go module** `github.com/liveforge/liveui`: each component's struct and its `.html` template, registered when an app imports the package.
@@ -25,6 +29,7 @@ Every change a user can see is checked by eye with the user, not only by tests:
 
 ## Rules
 
+- **See what exists before adding anything.** Before a new component, prop, option, script, class or helper, read what the kit already has: `components/` (`ls components/*.go`, and the README's list), `css/components/*.css`, `internal/icon`, the shared pieces (`tone.go`, `field.go`, Button's classes, `dialog.js`'s `openDialog`, the popover panels in `dropdown_menu.js` and `combobox.js`) and the example pages. Extend or reuse what is there (a prop on an existing component, an existing tone or option set, the same script pattern) rather than adding a near-copy; a new component is for something no existing one does. Also check what liveview itself already gives (`live.State`, `show`, `error`, `set`, `lv-ignore`, form errors) before writing it again in the kit.
 - **Components follow liveview's rules.** Each is a struct embedding `live.Component` or `live.LiveComponent`, with `<name>.html` beside it in the same package.
 - **Registration files:** `components/zz_live_register.go` registers each component and embeds its templates and setup scripts. Run `go run github.com/liveforge/laravel-go-liveview/cmd/live register` in `components/` after adding one, and again in `examples/` for the app's own; never edit them by hand.
 - **Template syntax:** write templates in liveview's Go syntax (`{{ Title }}`, `{{ if Footer != "" }}`, `{{ for _, x := range Items }}`, `:open="Open"`).
