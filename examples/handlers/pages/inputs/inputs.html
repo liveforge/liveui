@@ -17,6 +17,15 @@
     <Input label="National ID" name="nin" required error="Enter the 20 digits on the ID." />
   </section>
 
+  <section class="flex flex-col gap-5" data-example="types">
+    <h2 class="text-sm font-semibold text-muted-foreground">Types</h2>
+    <Input label="Work email" name="work_email" type="email" placeholder="asha@utumishi.go.tz" />
+    <Input label="Password" name="password" type="password" value="secret123" />
+    <Input label="Date of birth" name="dob" type="date" />
+    <Input label="Search vacancies" name="q" type="search" placeholder="Nurse, Dodoma" />
+    <Input label="Website" name="site" type="url" placeholder="https://" />
+  </section>
+
   <section class="flex flex-col gap-4" data-example="form">
     <h2 class="text-sm font-semibold text-muted-foreground">In a form, with the handler's error</h2>
     <form class="flex flex-col gap-4" @submit="Send">

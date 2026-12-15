@@ -14,11 +14,9 @@ import live "github.com/liveforge/laravel-go-liveview"
 //	</form>
 type Input struct {
 	live.Component
-	Label string
-	Name  string
-	// Type is the input's type: text (the default), email, password,
-	// number, tel, url, search or date.
-	Type        string `default:"text"`
+	Label       string
+	Name        string
+	Type        InputType `default:"text"`
 	Value       string
 	Placeholder string
 	// Help is a hint under the field, hidden while there's an Error.
@@ -57,4 +55,22 @@ func (i *Input) Note() string {
 		return i.Error
 	}
 	return i.Help
+}
+
+// InputType is the kind of value an Input takes.
+type InputType string
+
+const (
+	Text     InputType = "text"
+	Email    InputType = "email"    // checked for an @ by the browser
+	Password InputType = "password" // hidden as it's typed
+	Number   InputType = "number"
+	Tel      InputType = "tel" // phone keypad on mobile
+	URL      InputType = "url"
+	Search   InputType = "search"
+	Date     InputType = "date"
+)
+
+func (InputType) Values() []InputType {
+	return []InputType{Text, Email, Password, Number, Tel, URL, Search, Date}
 }

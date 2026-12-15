@@ -24,13 +24,9 @@ import (
 // A link drawn as a button is <a class="lu-button lu-button-outline">.
 type Button struct {
 	live.Component
-	// Variant is primary (the default), secondary, outline, ghost,
-	// destructive or link.
-	Variant string `default:"primary"`
-	// Size is sm, md (the default), lg or icon, a square for an icon alone.
-	Size string `default:"md"`
-	// Type is button (the default), submit or reset.
-	Type     string `default:"button"`
+	Variant  ButtonVariant `default:"primary"`
+	Size     ButtonSize    `default:"md"`
+	Type     ButtonType    `default:"button"`
 	Disabled bool
 	// Loading shows the spinner and disables the button until it is false
 	// again, for work that outlasts the click's request.
@@ -42,19 +38,57 @@ type Button struct {
 	Children live.Node
 }
 
-// Classes are the button's classes by its variant and size.
+// Classes are the button's classes by its variant and size: lu-button is
+// the primary, medium look.
 func (b *Button) Classes() string {
 	c := "lu-button"
-	switch b.Variant {
-	case "secondary", "outline", "ghost", "destructive", "link":
-		c += " lu-button-" + b.Variant
+	if b.Variant != Primary && b.Variant != "" {
+		c += " lu-button-" + string(b.Variant)
 	}
-	switch b.Size {
-	case "sm", "lg", "icon":
-		c += " lu-button-" + b.Size
+	if b.Size != Medium && b.Size != "" {
+		c += " lu-button-" + string(b.Size)
 	}
 	return c
 }
+
+// ButtonVariant is how a Button looks.
+type ButtonVariant string
+
+const (
+	Primary     ButtonVariant = "primary"     // the main action of a page or dialog
+	Secondary   ButtonVariant = "secondary"   // a quieter action beside the main one
+	Outline     ButtonVariant = "outline"     // bordered, for actions of equal weight
+	Ghost       ButtonVariant = "ghost"       // no border or fill until hovered, for toolbars
+	Destructive ButtonVariant = "destructive" // deletes, or can't be undone
+	Link        ButtonVariant = "link"        // reads as a link, acts as a button
+)
+
+func (ButtonVariant) Values() []ButtonVariant {
+	return []ButtonVariant{Primary, Secondary, Outline, Ghost, Destructive, Link}
+}
+
+// ButtonSize is how big a Button is.
+type ButtonSize string
+
+const (
+	Small    ButtonSize = "sm"   // in tables and dense toolbars
+	Medium   ButtonSize = "md"   // the usual size
+	Large    ButtonSize = "lg"   // a page's one main call to action
+	IconOnly ButtonSize = "icon" // a square for an icon alone; give it aria-label
+)
+
+func (ButtonSize) Values() []ButtonSize { return []ButtonSize{Small, Medium, Large, IconOnly} }
+
+// ButtonType is what a Button does in a form.
+type ButtonType string
+
+const (
+	Plain  ButtonType = "button" // runs its @click, never sends a form
+	Submit ButtonType = "submit" // sends its form
+	Reset  ButtonType = "reset"  // puts its form's fields back
+)
+
+func (ButtonType) Values() []ButtonType { return []ButtonType{Plain, Submit, Reset} }
 
 // Spinner shows while the button is busy.
 func (b *Button) Spinner() template.HTML { return icon.SVG("spinner", "lu-spinner") }

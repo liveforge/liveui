@@ -32,6 +32,21 @@ Every change a user can see is checked by eye with the user, not only by tests:
 - **Imports:**
   - A kit template imports another kit component by Go package: `import Button from "github.com/liveforge/liveui/components"`. Never use `@/` paths, which mean the app's root.
   - Scripts import each other by relative path. npm packages they need (sweetalert2) go in `package.json` `dependencies`.
+- **Known options are option sets.** A prop that takes one of a fixed list (a variant, size, tone, type) has a named type with constants and a `Values()` method listing them, never a plain `string` with the list in a comment:
+
+  ```go
+  // InputType is the kind of value an Input takes.
+  type InputType string
+
+  const (
+  	Text  InputType = "text"
+  	Email InputType = "email" // checked for an @ by the browser
+  )
+
+  func (InputType) Values() []InputType { return []InputType{Text, Email} }
+  ```
+
+  liveview then refuses any other value when templates load, and the editor completes the values with each constant's comment, so write a comment where the choice needs explaining. Name the type after the component and prop (`ButtonVariant`, `ButtonSize`, `InputType`), keep it beside the component, and give the prop a `default` from the list. Free text (labels, placeholders) stays `string`.
 - **Text is the caller's.** Labels, hints and other words a component shows are slots (`<slot:icon>`, children) or props, never strings built in Go.
 - **State:** what holds a component open is a `live.State[bool]` passed as `:open`, tagged `live:",show"`. The component closes itself by setting it false (the script's `set("open", false)`), so callers write no Close handler.
 - **Styling:**
