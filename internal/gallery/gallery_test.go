@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	live "github.com/paulmanoni/laravel-go-liveview"
-	"github.com/paulmanoni/laravel-go-liveview/livetest"
+	live "github.com/liveforge/laravel-go-liveview"
+	"github.com/liveforge/laravel-go-liveview/livetest"
 )
 
 func visit(t *testing.T) *livetest.Page {

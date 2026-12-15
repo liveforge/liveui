@@ -4,9 +4,9 @@ package menu
 import (
 	"html/template"
 
-	live "github.com/paulmanoni/laravel-go-liveview"
+	live "github.com/liveforge/laravel-go-liveview"
 
-	"github.com/paulmanoni/liveui/internal/icon"
+	"github.com/liveforge/liveui/internal/icon"
 )
 
 // RowMenu is the actions button of a table row. It opens a popover above

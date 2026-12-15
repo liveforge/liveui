@@ -1,6 +1,6 @@
 package feedback
 
-import live "github.com/paulmanoni/laravel-go-liveview"
+import live "github.com/liveforge/laravel-go-liveview"
 
 // TableSkeleton is the placeholder of a table while its rows load: a
 // toolbar bar and Rows rows.

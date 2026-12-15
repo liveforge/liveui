@@ -1,7 +1,7 @@
 // Package feedback is the kit's empty and loading states.
 package feedback
 
-import live "github.com/paulmanoni/laravel-go-liveview"
+import live "github.com/liveforge/laravel-go-liveview"
 
 // EmptyState is what a list shows with nothing in it.
 type EmptyState struct {

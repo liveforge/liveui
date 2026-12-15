@@ -5,9 +5,9 @@ import (
 	"context"
 	"html/template"
 
-	live "github.com/paulmanoni/laravel-go-liveview"
+	live "github.com/liveforge/laravel-go-liveview"
 
-	"github.com/paulmanoni/liveui/internal/icon"
+	"github.com/liveforge/liveui/internal/icon"
 )
 
 // DocumentViewer is a button that shows a document, such as a PDF, in

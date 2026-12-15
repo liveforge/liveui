@@ -6,7 +6,7 @@ package feedback
 import (
 	"embed"
 
-	_live "github.com/paulmanoni/laravel-go-liveview"
+	_live "github.com/liveforge/laravel-go-liveview"
 )
 
 // The templates beside this package's components.
