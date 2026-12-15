@@ -5,12 +5,12 @@ package gallery
 import (
 	"context"
 
-	live "github.com/paulmanoni/laravel-go-liveview"
+	live "github.com/liveforge/laravel-go-liveview"
 
-	_ "github.com/paulmanoni/liveui/dialog"
-	_ "github.com/paulmanoni/liveui/document"
-	_ "github.com/paulmanoni/liveui/feedback"
-	_ "github.com/paulmanoni/liveui/menu"
+	_ "github.com/liveforge/liveui/dialog"
+	_ "github.com/liveforge/liveui/document"
+	_ "github.com/liveforge/liveui/feedback"
+	_ "github.com/liveforge/liveui/menu"
 )
 
 // Gallery shows each component.

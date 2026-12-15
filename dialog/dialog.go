@@ -4,9 +4,9 @@ package dialog
 import (
 	"html/template"
 
-	live "github.com/paulmanoni/laravel-go-liveview"
+	live "github.com/liveforge/laravel-go-liveview"
 
-	"github.com/paulmanoni/liveui/internal/icon"
+	"github.com/liveforge/liveui/internal/icon"
 )
 
 // Dialog is a modal: a native <dialog> with a title and an optional

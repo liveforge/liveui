@@ -1,13 +1,13 @@
 # liveui
 
-Reusable components for [laravel-go-liveview](https://github.com/paulmanoni/laravel-go-liveview):
+Reusable components for [laravel-go-liveview](https://github.com/liveforge/laravel-go-liveview):
 
 | Package | Components |
 |---|---|
-| `github.com/paulmanoni/liveui/dialog` | `Dialog` (a modal), `ConfirmAction` (asks, then sends a request) |
-| `github.com/paulmanoni/liveui/menu` | `RowMenu` (a row's actions popover) |
-| `github.com/paulmanoni/liveui/feedback` | `EmptyState`, `TableSkeleton` |
-| `github.com/paulmanoni/liveui/document` | `DocumentViewer` (a document in the dialog) |
+| `github.com/liveforge/liveui/dialog` | `Dialog` (a modal), `ConfirmAction` (asks, then sends a request) |
+| `github.com/liveforge/liveui/menu` | `RowMenu` (a row's actions popover) |
+| `github.com/liveforge/liveui/feedback` | `EmptyState`, `TableSkeleton` |
+| `github.com/liveforge/liveui/document` | `DocumentViewer` (a document in the dialog) |
 
 Badges are CSS: `<span class="lu-badge lu-badge-success">Approved</span>`
 (neutral, info, warning, success, danger).
@@ -22,13 +22,13 @@ and Tailwind v4.
 Go:
 
 ```sh
-go get github.com/paulmanoni/liveui@main
+go get github.com/liveforge/liveui@main
 ```
 
 npm:
 
 ```sh
-npm install github:paulmanoni/liveui#main
+npm install github:liveforge/liveui#main
 ```
 
 In `resources/css/app.css`, after Tailwind:
@@ -49,8 +49,8 @@ blank import is enough, for example in `handlers/pages/live.go`:
 
 ```go
 import (
-	_ "github.com/paulmanoni/liveui/dialog"
-	_ "github.com/paulmanoni/liveui/menu"
+	_ "github.com/liveforge/liveui/dialog"
+	_ "github.com/liveforge/liveui/menu"
 )
 ```
 
@@ -61,7 +61,7 @@ A template imports a component by its Go package and name:
 ```html
 <main>
   <script setup>
-    import Dialog from "github.com/paulmanoni/liveui/dialog"
+    import Dialog from "github.com/liveforge/liveui/dialog"
   </script>
 
   <button class="lu-button" @click="Show">Edit</button>
@@ -89,7 +89,7 @@ The dialog closes itself (Escape, its ×, a `data-close` button) by
 setting `Showing` false; no Close handler is needed.
 
 If the app has a component of the same name, import the kit's with
-`Liveui` in front: `import LiveuiDialog from "github.com/paulmanoni/liveui/dialog"`.
+`Liveui` in front: `import LiveuiDialog from "github.com/liveforge/liveui/dialog"`.
 
 `internal/gallery/gallery.html` uses every component.
 

@@ -1,10 +1,10 @@
 # liveui
 
-A kit of reusable components for [laravel-go-liveview](https://github.com/paulmanoni/laravel-go-liveview). Apps import them by Go package (`import Dialog from "github.com/paulmanoni/liveui/dialog"`) or copy them in with `live add`.
+A kit of reusable components for [laravel-go-liveview](https://github.com/liveforge/laravel-go-liveview). Apps import them by Go package (`import Dialog from "github.com/liveforge/liveui/dialog"`) or copy them in with `live add`.
 
 One repository is two packages at the same version:
 
-- **The Go module** `github.com/paulmanoni/liveui`: each component's struct and its `.html` template, registered when an app imports the package.
+- **The Go module** `github.com/liveforge/liveui`: each component's struct and its `.html` template, registered when an app imports the package.
 - **The npm package** `liveui`: the components' scripts (`js/`), styles (`css/`) and `live-kit.json`, which tells liveview's Vite plugin this is a kit.
 
 ## Layout
@@ -22,7 +22,7 @@ One repository is two packages at the same version:
 - **Template syntax:** write templates in liveview's Go syntax (`{{ Title }}`, `{{ if Footer != "" }}`, `{{ for _, x := range Items }}`, `:open="Open"`).
 - **One root element.** A `<script setup>` goes inside the template's root element.
 - **Imports:**
-  - A kit template imports another kit component by Go package: `import Dialog from "github.com/paulmanoni/liveui/dialog"`. Never use `@/` paths, which mean the app's root.
+  - A kit template imports another kit component by Go package: `import Dialog from "github.com/liveforge/liveui/dialog"`. Never use `@/` paths, which mean the app's root.
   - Scripts import each other by relative path. npm packages they need (sweetalert2) go in `package.json` `dependencies`.
 - **Text is the caller's.** Titles, descriptions and button labels a dialog shows are slots (`<slot:title>`, `<slot:description>`, `<slot:footer>`) or props, never strings built in Go.
 - **State:** what holds a component open is a `live.State[bool]` passed as `:open`, tagged `live:",show"`. The component closes itself by setting it false (the script's `set("open", false)`), so callers write no Close handler.
@@ -37,7 +37,7 @@ One repository is two packages at the same version:
 ## Versions
 
 - `go.mod` requires the oldest laravel-go-liveview the kit works with. Raise it only when a component needs something newer.
-- A release is one tag, `vX.Y.Z`, for both halves: the Go module and the npm package (installed as `github:paulmanoni/liveui#vX.Y.Z`). Keep `package.json`'s `version` in step with the tag.
+- A release is one tag, `vX.Y.Z`, for both halves: the Go module and the npm package (installed as `github:liveforge/liveui#vX.Y.Z`). Keep `package.json`'s `version` in step with the tag.
 
 ## Checks
 

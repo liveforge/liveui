@@ -3,7 +3,7 @@ package dialog
 import (
 	"context"
 
-	live "github.com/paulmanoni/laravel-go-liveview"
+	live "github.com/liveforge/laravel-go-liveview"
 )
 
 // ConfirmAction asks, in a SweetAlert, before it sends Method to Action (a

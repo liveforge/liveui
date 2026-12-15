@@ -5,7 +5,7 @@
 // Import a component in a template by its Go package and name:
 //
 //	<script setup>
-//	import Dialog from "github.com/paulmanoni/liveui/dialog"
+//	import Dialog from "github.com/liveforge/liveui/dialog"
 //	</script>
 //
 // and import its package once in Go (a blank import is enough), so it
