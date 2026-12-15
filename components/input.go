@@ -37,6 +37,29 @@ type Input struct {
 	Suffix string
 	// ID is the input's id; it defaults to one made from Name.
 	ID string
+	// Min and Max bound a number, or a date or time as ISO (2026-01-01).
+	Min string
+	Max string
+}
+
+// Picks is whether the field is a DatePicker: the date and time types.
+func (i *Input) Picks() bool {
+	switch i.Type {
+	case Date, DateTime, Time, Month, Year:
+		return true
+	}
+	return false
+}
+
+// Mode is the DatePicker's mode for the type.
+func (i *Input) Mode() PickerMode { return PickerMode(i.Type) }
+
+// NoteID is the id of the text under the field when there is one.
+func (i *Input) NoteID(msg string) string {
+	if i.Note(msg) == "" || i.InputID() == "" {
+		return ""
+	}
+	return i.InputID() + "-note"
 }
 
 // InputID is the <input>'s id, which the label and the hint point at.
@@ -78,9 +101,13 @@ const (
 	Tel      InputType = "tel" // phone keypad on mobile
 	URL      InputType = "url"
 	Search   InputType = "search"
-	Date     InputType = "date"
+	Date     InputType = "date"     // a DatePicker: 2026-12-15
+	DateTime InputType = "datetime" // a DatePicker with a time: 2026-12-15T14:30
+	Time     InputType = "time"     // a DatePicker's clock: 14:30
+	Month    InputType = "month"    // a DatePicker's months: 2026-12
+	Year     InputType = "year"     // a DatePicker's years: 2026
 )
 
 func (InputType) Values() []InputType {
-	return []InputType{Text, Email, Password, Number, Tel, URL, Search, Date}
+	return []InputType{Text, Email, Password, Number, Tel, URL, Search, Date, DateTime, Time, Month, Year}
 }

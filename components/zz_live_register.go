@@ -11,11 +11,13 @@ import (
 
 // The templates beside this package's components.
 //
-//go:embed *.html
+//go:embed *.html date_picker.js
 var _liveFiles embed.FS
 
 var (
 	_ = _live.Files(_liveFiles)
 	_ = _live.Register[Button]()
+	_ = _live.Register[DatePicker]()
 	_ = _live.Register[Input]()
+	_ = _live.Sends() // what the module's live.Send calls send, for on("Name") in <script setup>
 )
