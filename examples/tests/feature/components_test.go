@@ -149,6 +149,11 @@ func TestTheDataTablePagesSortsAndSearchesOnTheServer(t *testing.T) {
 		t.Errorf("first page: %d rows", n)
 	}
 	page.AssertSee("1–10").AssertSee("57").AssertSee("orders")
+	// Columns written as slots: one draws its cell, an empty one shows the field.
+	if got := page.Find(".lu-data-table tbody tr td.lu-num").Text(); !strings.Contains(got, "$") {
+		t.Errorf("the total's cell: %q", got)
+	}
+	page.AssertSee("Canvas tote")
 
 	table := page.Find(".lu-data-table").Component()
 	page = table.Call("GoTo", 6)

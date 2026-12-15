@@ -14,6 +14,7 @@ import (
 	"app/handlers/pages/fields"
 	"app/handlers/pages/home"
 	"app/handlers/pages/inputs"
+	"app/handlers/pages/layout"
 	"app/handlers/pages/overlays"
 	"app/handlers/pages/tables"
 
@@ -31,6 +32,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/actions", livelaravel.Page(&actions.Actions{})).Name("actions")
 	route.Get("/tables", livelaravel.Page(&tables.Tables{})).Name("tables")
 	route.Get("/overlays", livelaravel.Page(&overlays.Overlays{})).Name("overlays")
+	route.Get("/layout", livelaravel.Page(&layout.Layout{})).Name("layout")
 
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)

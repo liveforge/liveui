@@ -1,6 +1,7 @@
 package components
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -58,6 +59,21 @@ func TestEveryOptionHasItsStyle(t *testing.T) {
 	}
 	for _, v := range BottomRight.Values() {
 		has("lu-toaster-" + string(v))
+	}
+	for _, v := range MediumGap.Values() {
+		has("lu-gap-" + string(v))
+	}
+	for _, v := range AlignStretch.Values() {
+		has("lu-align-" + string(v))
+	}
+	for _, n := range Span(0).Values() {
+		has(fmt.Sprintf("lu-col-%d", n))
+		has(fmt.Sprintf("lu-col-md-%d", n))
+		has(fmt.Sprintf("lu-col-lg-%d", n))
+		has(fmt.Sprintf("lu-col-start-%d", n))
+	}
+	for _, n := range RowSpan(0).Values() {
+		has(fmt.Sprintf("lu-row-span-%d", n))
 	}
 	for _, v := range MediumDialog.Values() {
 		has("lu-dialog-" + string(v))

@@ -2,23 +2,36 @@ package components
 
 import (
 	"context"
+	"fmt"
 	"html/template"
 	"net/url"
+	"reflect"
 	"strconv"
+	"strings"
 
 	live "github.com/liveforge/laravel-go-liveview"
 
 	"github.com/liveforge/liveui/internal/icon"
 )
 
-// Column is a header of a DataTable. A sortable one asks to sort by Key;
-// Numeric aligns it (and its cells, given lu-num) to the right.
+// Column is a column of a DataTable. A sortable one asks to sort by Key;
+// Numeric aligns it and its cells to the right. Columns come from Go
+// (:columns) or are written in the template, one <slot:column> each,
+// whose content draws the column's cell for a row of :rows:
+//
+//	<DataTable :rows="Orders" :query="Query" :total="Total" @query="Load">
+//	  <slot:column key="customer" label="Customer" sortable as="o">{{ o.Customer }}</slot:column>
+//	  <slot:column key="total" label="Total" sortable numeric as="o">{{ o.Amount() }}</slot:column>
+//	</DataTable>
+//
+// A column written without content shows the row's field named by Key.
 type Column struct {
-	Key      string `json:"key"`
-	Label    string `json:"label"`
-	Sortable bool   `json:"sortable,omitempty"`
-	Numeric  bool   `json:"numeric,omitempty"`
-	Class    string `json:"class,omitempty"`
+	Key      string         `json:"key"`
+	Label    string         `json:"label"`
+	Sortable bool           `json:"sortable,omitempty"`
+	Numeric  bool           `json:"numeric,omitempty"`
+	Class    string         `json:"class,omitempty"`
+	Cell     live.Slot[any] `json:"-"`
 }
 
 // TableQuery is what a DataTable asks its owner to load: the search, the
@@ -96,7 +109,10 @@ func (q TableQuery) Values() url.Values {
 // the "Showing a–b of N" line.
 type DataTable struct {
 	live.LiveComponent
-	Columns     []Column   `live:",required"`
+	Columns []Column
+	// Rows is a slice the table draws itself, a row each, with its
+	// columns' cells. Without it the owner draws the rows as children.
+	Rows        any
 	Query       TableQuery `live:",required"`
 	Total       int
 	Title       string
@@ -171,8 +187,8 @@ func (t *DataTable) From() int {
 
 func (t *DataTable) To() int { return min(t.Query.Offset()+t.Size(), t.Total) }
 
-// Rows is the summary's noun for the total: "1 order", "12 orders".
-func (t *DataTable) Rows() string {
+// Counted is the summary's noun for the total: "1 order", "12 orders".
+func (t *DataTable) Counted() string {
 	if t.Total == 1 {
 		return t.Noun
 	}
@@ -239,3 +255,83 @@ func (t *DataTable) SortIcon(key string) template.HTML {
 }
 
 func (t *DataTable) Glyph(name string) template.HTML { return icon.SVG(name, "") }
+
+// Items is Rows as a list.
+func (d *DataTable) Items() []any {
+	v := reflect.ValueOf(d.Rows)
+	if v.Kind() != reflect.Slice && v.Kind() != reflect.Array {
+		return nil
+	}
+	out := make([]any, v.Len())
+	for i := range out {
+		out[i] = v.Index(i).Interface()
+	}
+	return out
+}
+
+// CellOf draws a column's cell for row: its slot, else the row's field
+// (or method) named by the column's Key.
+func (d *DataTable) CellOf(c Column, row any) (template.HTML, error) {
+	if c.Cell.Given() {
+		// A tag written empty (<slot:column key="city"></slot:column>)
+		// shows the field, as one left out does.
+		if h, err := c.Cell.Render(row); err != nil || !blank(string(h)) {
+			return h, err
+		}
+	}
+	v := reflect.ValueOf(row)
+	if m := v.MethodByName(fieldName(v.Type(), c.Key)); m.IsValid() && m.Type().NumIn() == 0 && m.Type().NumOut() >= 1 {
+		return template.HTML(template.HTMLEscapeString(fmt.Sprint(m.Call(nil)[0].Interface()))), nil
+	}
+	for v.Kind() == reflect.Pointer {
+		v = v.Elem()
+	}
+	if v.Kind() == reflect.Struct {
+		if f := v.FieldByName(fieldName(v.Type(), c.Key)); f.IsValid() {
+			return template.HTML(template.HTMLEscapeString(fmt.Sprint(f.Interface()))), nil
+		}
+	}
+	if v.Kind() == reflect.Map {
+		if f := v.MapIndex(reflect.ValueOf(c.Key)); f.IsValid() {
+			return template.HTML(template.HTMLEscapeString(fmt.Sprint(f.Interface()))), nil
+		}
+	}
+	return "", nil
+}
+
+// fieldName finds a key's field or method in t, case and _ aside:
+// "unit_price" is UnitPrice.
+func fieldName(t reflect.Type, key string) string {
+	want := strings.ToLower(strings.ReplaceAll(key, "_", ""))
+	for i := 0; i < t.NumMethod(); i++ {
+		if strings.ToLower(t.Method(i).Name) == want {
+			return t.Method(i).Name
+		}
+	}
+	for t.Kind() == reflect.Pointer {
+		t = t.Elem()
+	}
+	if t.Kind() == reflect.Struct {
+		for i := 0; i < t.NumField(); i++ {
+			if strings.ToLower(t.Field(i).Name) == want {
+				return t.Field(i).Name
+			}
+		}
+	}
+	return key
+}
+
+// blank reports whether rendered content shows nothing: spaces and
+// liveview's tracking marks (a NUL and a letter) only.
+func blank(h string) bool {
+	for i := 0; i < len(h); i++ {
+		switch h[i] {
+		case 0:
+			i++
+		case ' ', '\t', '\n', '\r':
+		default:
+			return false
+		}
+	}
+	return true
+}

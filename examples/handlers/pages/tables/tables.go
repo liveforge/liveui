@@ -59,16 +59,6 @@ var orders = func() []Order {
 	return out
 }()
 
-func (t *Tables) Columns() []components.Column {
-	return []components.Column{
-		{Key: "customer", Label: "Customer", Sortable: true},
-		{Key: "product", Label: "Product", Sortable: true},
-		{Key: "city", Label: "City", Sortable: true},
-		{Key: "total", Label: "Total", Sortable: true, Numeric: true},
-		{Label: "Status"},
-	}
-}
-
 // HandleParams loads the page the URL asks for: a reload or a shared link
 // opens the table as it was.
 func (t *Tables) HandleParams(ctx context.Context, u *url.URL) error {

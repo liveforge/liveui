@@ -8,6 +8,7 @@ Components for [laravel-go-liveview](https://github.com/liveforge/laravel-go-liv
 | **Fields** | [Input](#input) (with addons), [DatePicker](#datepicker), [Textarea](#textarea), [Combobox](#combobox), [Checkbox and Switch](#checkbox-and-switch) |
 | **Overlays and sections** | [Dialog](#dialog), [AlertDialog](#alertdialog), [Tabs](#tabs), [Collapsible](#collapsible) |
 | **Display** | [Badge](#badge), [Card](#card), [Empty](#empty), [Separator](#separator), [Skeleton](#skeleton), [Heading and Typography](#heading-and-typography), [Table](#table), [DataTable](#datatable) |
+| **Layout** | [Row and Col](#row-and-col) |
 
 Options a prop takes from a fixed list (a variant, a size, a tone) are checked when the template loads: a misspelt one is an error, not a silent default. Tones are neutral, info, success, warning and danger throughout.
 
@@ -156,10 +157,10 @@ A styled `<table>` for a short list: `caption` · `dense` · `striped` · `<thea
 
 ## DataTable
 
-The frame of a table searched, sorted and paged on the server: a search box, headers that sort, the pager, rows per page and the empty state. Its owner draws the rows and loads one page when it emits `query`:
+The frame of a table searched, sorted and paged on the server: a search box, headers that sort, the pager, rows per page and the empty state. It loads one page by emitting `query`, and its owner answers with the rows:
 
 ```html
-<DataTable :columns="Columns" :query="Query" :total="Total" noun="order" @query="Load">
+<DataTable :rows="Orders" :query="Query" :total="Total" noun="order" @query="Load">
   <slot:header>
     <div class="lu-card-heading">
       <h2 class="lu-card-title">Orders</h2>
@@ -171,13 +172,12 @@ The frame of a table searched, sorted and paged on the server: a search box, hea
     <Button size="sm" @click="New">New order</Button>
   </slot:toolbar>
 
-  {{ for _, o := range Orders }}
-    <tr>
-      <td>{{ o.Customer }}</td>
-      <td class="lu-num">{{ o.Amount() }}</td>
-      <td><Badge :tone="o.Tone()">{{ o.Status }}</Badge></td>
-    </tr>
-  {{ end }}
+  <slot:column key="customer" label="Customer" sortable as="o">
+    <div class="font-medium">{{ o.Customer }}</div>
+  </slot:column>
+  <slot:column key="city" label="City" sortable></slot:column>
+  <slot:column key="total" label="Total" sortable numeric as="o">{{ o.Amount() }}</slot:column>
+  <slot:column label="Status" as="o"><Badge :tone="o.Tone()">{{ o.Status }}</Badge></slot:column>
 
   <slot:empty>
     <Empty title="No orders match" description="Try another customer, product or city." />
@@ -185,9 +185,25 @@ The frame of a table searched, sorted and paged on the server: a search box, hea
 </DataTable>
 ```
 
-The rows are the default slot, one `<tr>` each. `<slot:header>` holds the title (or pass `title` and `description` for the plain one), `<slot:toolbar>` the buttons beside it, `<slot:empty>` what shows with no rows (by default `empty-title` and `empty-text`), and `<slot:footer>` replaces the "Showing 1–10 of 57 orders" line; rows per page and the pager stay.
+- **Columns** are `<slot:column>` tags: `key` (what `sortable` sorts by), `label`, `sortable`, `numeric` (right-aligned), `class`, and the cell as the content, with the row named by `as`. A column left empty shows the row's field named by `key` (`unit_price` is `UnitPrice`). Columns can come from Go instead: `:columns` with a `[]components.Column{Key, Label, Sortable, Numeric}`.
+- **Rows**: `:rows` is a slice the table draws a `<tr>` for each, from its columns. Without it, the owner draws the `<tr>`s as the default slot.
+- **Slots**: `<slot:header>` holds the title (or pass `title` and `description` for the plain one), `<slot:toolbar>` the buttons beside it, `<slot:empty>` what shows with no rows (by default `empty-title` and `empty-text`), and `<slot:footer>` replaces the "Showing 1–10 of 57 orders" line; rows per page and the pager stay.
+- **Props**: `:query` (`components.TableQuery`: search, sort, desc, page, per page) · `total` · `searchable` · `placeholder` · `noun` (made plural in the summary) · `sizes`. `components.QueryOf(url.Values)` and `query.Values()` keep it in the URL; the example's Tables page is the reference.
 
-`:columns` (`[]components.Column{Key, Label, Sortable, Numeric}`) · `:query` (`components.TableQuery`: search, sort, desc, page, per page) · `total` · `title`, `description` · `searchable` · `placeholder` · `noun` (named and made plural in "Showing 1–10 of 57 orders") · `empty-title`, `empty-text` · `sizes` · the slots above. `components.QueryOf(url.Values)` and `query.Values()` keep it in the URL; the example's Tables page is the reference.
+## Row and Col
+
+A grid of twelve columns, for a form's fields or a page's cards. A Col takes `span` of the twelve (all of them by default) and wraps to the next line when the row is full:
+
+```html
+<Row>
+  <Col span="12" md="8" row-span="2"><Card title="Lines">…</Card></Col>
+  <Col span="12" md="4"><Card title="Customer">…</Card></Col>
+  <Col span="6" md="4"><Card title="Shipping">…</Card></Col>
+  <Col span="6" md="4"><Card title="Invoice">…</Card></Col>
+</Row>
+```
+
+`Row`: `gap` none, sm, md (default), lg · `align` stretch (default: a Card fills its column, so cards side by side line up), start, center, end. `Col`: `span` 1–12 · `md`, `lg` (the span from 768px and 1024px up, as Bootstrap's `col-md-N`) · `start` (the column it begins at) · `row-span` 1–6.
 
 ## Examples
 
