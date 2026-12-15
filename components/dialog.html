@@ -1,0 +1,12 @@
+<dialog class="lu-dialog lu-dialog-{{ Size }}" data-backdrop="{{ Backdrop }}" aria-labelledby="" aria-describedby="">
+  <header class="lu-dialog-header">
+    <div class="lu-dialog-heading">
+      <h2 class="lu-dialog-title">{{ Title }}</h2>
+      {{ if Description != "" }}<p class="lu-dialog-description">{{ Description }}</p>{{ end }}
+    </div>
+    <button type="button" class="lu-dialog-close" data-close aria-label="Close">{{ Cross }}</button>
+  </header>
+  <div class="lu-dialog-body">{{ Children }}</div>
+  {{ if Footer != "" }}<footer class="lu-dialog-footer">{{ Footer }}</footer>{{ end }}
+</dialog>
+<script setup src="./dialog.js"></script>

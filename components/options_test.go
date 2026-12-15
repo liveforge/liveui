@@ -59,6 +59,17 @@ func TestEveryOptionHasItsStyle(t *testing.T) {
 	for _, v := range BottomRight.Values() {
 		has("lu-toaster-" + string(v))
 	}
+	for _, v := range MediumDialog.Values() {
+		has("lu-dialog-" + string(v))
+	}
+	for _, v := range LineTabs.Values() {
+		has("lu-tabs-" + string(v))
+	}
+	for _, v := range NeutralItem.Values() {
+		if v != NeutralItem {
+			has("lu-menu-" + string(v))
+		}
+	}
 	for _, v := range BodyText.Values() {
 		switch v {
 		case QuoteText:

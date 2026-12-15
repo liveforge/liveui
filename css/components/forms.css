@@ -116,8 +116,20 @@
         @apply h-full w-full min-w-0 flex-1 cursor-pointer appearance-none bg-transparent px-3 text-foreground
             outline-none;
     }
-    .lu-combobox[data-enhanced] .lu-combobox-native {
-        @apply pointer-events-none absolute size-px opacity-0;
+    /* With scripting the button stands in for the select, which stays to
+       carry the value; without it the select is the field. */
+    @media (scripting: enabled) {
+        .lu-combobox-native {
+            @apply pointer-events-none absolute size-px opacity-0;
+        }
+    }
+    @media (scripting: none) {
+        .lu-combobox-trigger {
+            display: none;
+        }
+    }
+    .lu-combobox-panel:not([popover]) {
+        display: none;
     }
     .lu-combobox {
         @apply relative;

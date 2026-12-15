@@ -14,6 +14,7 @@ import (
 	"app/handlers/pages/fields"
 	"app/handlers/pages/home"
 	"app/handlers/pages/inputs"
+	"app/handlers/pages/overlays"
 	"app/handlers/pages/tables"
 
 	livelaravel "github.com/liveforge/laravel-go-liveview/laravel"
@@ -29,6 +30,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/display", livelaravel.Page(&display.Display{})).Name("display")
 	route.Get("/actions", livelaravel.Page(&actions.Actions{})).Name("actions")
 	route.Get("/tables", livelaravel.Page(&tables.Tables{})).Name("tables")
+	route.Get("/overlays", livelaravel.Page(&overlays.Overlays{})).Name("overlays")
 
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)

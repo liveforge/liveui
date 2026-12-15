@@ -7,9 +7,10 @@ export default ({ el, props, onUpdate, onDestroy }) => {
   const box = select.closest(".lu-combobox");
   const uid = select.id || "lu-cb-" + Math.random().toString(36).slice(2, 9);
 
-  const trigger = document.createElement("button");
-  trigger.type = "button";
-  trigger.className = "lu-combobox-trigger";
+  // The trigger, panel and check note are in the template, marked
+  // lv-ignore: a patch leaves what the script puts in them. Anything the
+  // script added elsewhere would make liveview redraw the field.
+  const trigger = box.querySelector(":scope > .lu-combobox-trigger");
   trigger.setAttribute("role", "combobox");
   trigger.setAttribute("aria-haspopup", "listbox");
   trigger.setAttribute("aria-expanded", "false");
@@ -20,24 +21,22 @@ export default ({ el, props, onUpdate, onDestroy }) => {
     svg('<path d="M18 6 6 18M6 6l12 12"/>') +
     "</span>" +
     svg('<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>', "lu-combobox-chevron");
-  box.append(trigger);
   select.tabIndex = -1;
   select.setAttribute("aria-hidden", "true");
-  box.dataset.enhanced = "";
   // The label points at the select; send it to the button instead.
   const label = select.id && document.querySelector(`label[for="${CSS.escape(select.id)}"]`);
+  const shown = trigger.querySelector(".lu-combobox-value");
+  // By element, not id: the client pairs elements by id, and an id the
+  // server didn't send would make it draw the field anew.
   if (label) {
-    label.id ||= uid + "-label";
-    trigger.setAttribute("aria-labelledby", label.id + " " + uid + "-value");
+    trigger.ariaLabelledByElements = [label, shown];
     label.addEventListener("click", (e) => (e.preventDefault(), trigger.focus()));
   }
-  const shown = trigger.querySelector(".lu-combobox-value");
-  shown.id = uid + "-value";
   const clear = trigger.querySelector(".lu-combobox-clear");
 
-  const panel = document.createElement("div");
-  panel.className = "lu-combobox-panel";
-  panel.hidden = true;
+  const panel = box.querySelector(":scope > .lu-combobox-panel");
+  // A popover: in the top layer, where no dialog or overflow clips it.
+  panel.popover = "manual";
   panel.innerHTML =
     '<div class="lu-combobox-search">' +
     svg('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>') +
@@ -171,11 +170,10 @@ export default ({ el, props, onUpdate, onDestroy }) => {
     panel.style.left = `${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px`;
   }
 
-  const isOpen = () => !panel.hidden;
+  const isOpen = () => panel.matches(":popover-open");
   function open(typed = "") {
     if (isOpen() || select.disabled) return;
-    (el.closest("dialog") || document.body).append(panel);
-    panel.hidden = false;
+    panel.showPopover();
     trigger.setAttribute("aria-expanded", "true");
     search.value = typed;
     items = props.url ? items : local();
@@ -186,7 +184,7 @@ export default ({ el, props, onUpdate, onDestroy }) => {
   }
   function close(focus) {
     if (!isOpen()) return;
-    panel.hidden = true;
+    panel.hidePopover();
     trigger.setAttribute("aria-expanded", "false");
     request?.abort();
     if (focus) trigger.focus({ preventScroll: true });
@@ -246,34 +244,28 @@ export default ({ el, props, onUpdate, onDestroy }) => {
   });
   // The browser's own check (required) would point its bubble at the
   // hidden select: show its message under the field and focus the button.
-  let note;
+  const note = select.closest(".lu-field")?.querySelector(":scope > .lu-combobox-check");
   select.addEventListener("invalid", (e) => {
     e.preventDefault();
     box.classList.add("lu-input-invalid");
     trigger.setAttribute("aria-invalid", "true");
-    if (!note) {
-      note = document.createElement("p");
-      note.className = "lu-field-error";
-      note.id = uid + "-check";
-      note.setAttribute("role", "alert");
-      box.after(note);
+    if (note) {
+      note.textContent = select.validationMessage;
+      note.hidden = false;
+      trigger.ariaDescribedByElements = [note];
     }
-    note.textContent = select.validationMessage;
-    trigger.setAttribute("aria-describedby", note.id);
     const first = select.form && [...select.form.elements].find((x) => !x.validity?.valid);
     if (!first || first === select) trigger.focus();
   });
   select.addEventListener("change", () => {
-    if (!note || !select.validity.valid) return;
-    note.remove();
-    note = null;
+    if (!note || note.hidden || !select.validity.valid) return;
+    note.hidden = true;
     box.classList.remove("lu-input-invalid");
     sync();
   });
   // A form reset puts the select back; show it.
   select.form?.addEventListener("reset", () => setTimeout(sync));
   onDestroy(() => {
-    panel.remove();
     document.removeEventListener("pointerdown", outside);
     removeEventListener("scroll", reflow, true);
     removeEventListener("resize", reflow);

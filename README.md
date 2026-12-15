@@ -55,6 +55,32 @@ An Input shows the form's error for its `name` by itself, from validation or the
 
 Without JavaScript it is the browser's own field. With it, it is a text box that takes what people type (`15/12/2026`, `15/12/2026 2:30 pm`, `14:30`, `Dec 2026`, `2026`) and opens a calendar, month, year or clock panel; arrows, PageUp/PageDown, Home/End and Escape work in the panel, and days outside `min`..`max` can't be picked. The form always sends ISO (`2026-12-15`, `2026-12-15T14:30`, `14:30`, `2026-12`, `2026`), and `value`, `min` and `max` are written the same way. Needs liveview v0.20.0 or later, which ships a kit's component scripts.
 
+## Dialog
+
+`:open` (a `live.State[bool]`: it shows while true) · `size` sm, md (default), lg, xl, full · `backdrop` static (default: a click outside only nudges it), close · `<slot:title>`, `<slot:description>`, the body as its children, buttons in `<slot:footer>`. Escape, its × and any `data-close` button set the State false where its owner holds it, so there is no close handler to write. It won't close while a form in it is sending, and gives the focus back to what opened it. On small screens it is a sheet from the bottom.
+
+```html
+<Dialog :open="Editing">
+  <slot:title>Edit order</slot:title>
+  <form id="edit-order" @submit="Save">…</form>
+  <slot:footer><Button type="submit" form="edit-order">Save</Button></slot:footer>
+</Dialog>
+```
+
+## AlertDialog
+
+A yes-or-no question before something that can't be undone: `:open` · `tone` neutral, danger (a red button) · `action` ("Continue") · `cancel` ("Cancel") · `<slot:title>` · the text as its children · `@confirm`. Its button runs `@confirm` with a spinner and closes it; Cancel and Escape only close it.
+
+## DropdownMenu
+
+`label` (the button's text) or `<slot:trigger>` · `variant`, `size` as Button's (outline by default) · `align` start, end. Its children are `MenuItem` (a button: `@click`, `tone` neutral or danger, `shortcut`, `disabled`, `<slot:icon>`), `MenuLink` (the same with `href`), `MenuLabel` and `MenuSeparator`. It opens over everything, dialogs included; arrows, Home/End, typing a letter and Escape work in it.
+
+## Tabs
+
+`:value` (a `live.State[string]`: the page hears which tab is open and can switch it) or a plain `value` · `variant` line (default), segment. Its children are `TabPanel`s: `value`, `label`, `count`, `disabled`. Without JavaScript the panels show one under the other, each under its heading.
+
+Needs liveview v0.20.0 or later: a plain `value` fills the State, and a kit's scripts are shipped.
+
 ## Examples
 
 `examples/` is a Laravel for Go app with a page for each component in each of its variants and states, and tests for them:

@@ -29,6 +29,11 @@ Every change a user can see is checked by eye with the user, not only by tests:
 - **Registration files:** `components/zz_live_register.go` registers each component and embeds its templates and setup scripts. Run `go run github.com/liveforge/laravel-go-liveview/cmd/live register` in `components/` after adding one, and again in `examples/` for the app's own; never edit them by hand.
 - **Template syntax:** write templates in liveview's Go syntax (`{{ Title }}`, `{{ if Footer != "" }}`, `{{ for _, x := range Items }}`, `:open="Open"`).
 - **One root element.** A `<script setup>` (inline, or `src="./x.js"` for a long one) follows it. The script's `el` is the element marked `attrs` when there is one (Input's `<input>`, Combobox's `<select>`), else the root: write `el.matches("select") ? el : el.querySelector("select")` and reach the wrapper with `closest`.
+- **Scripts and patches.** A patch morphs the server's markup into the page, so what a script does to it must survive that:
+  - Never set an `id` on an element the server drew: the client pairs elements by id, and one it didn't send makes it draw the element (and the field around it) anew. Link elements for ARIA by element (`ariaLabelledByElements`, `ariaControlsElements`, `ariaDescribedByElements`), not by id.
+  - Attributes a script sets stay only on its own root (and on elements marked `lv-ignore`); on other elements set them again in `onUpdate`.
+  - Elements a script fills (a trigger, a panel, a note) are in the template marked `lv-ignore`, not created and appended: an extra child makes the client draw its parent anew.
+  - A floating panel opens as a popover (`popover="manual"`, `showPopover()`), in the top layer, where a dialog's transform or overflow can't move or clip it; keep it inside the component (or the dialog) so it isn't inert behind a modal. DropdownMenu and Combobox are the references.
 - **Imports:**
   - A kit template imports another kit component by Go package: `import Button from "github.com/liveforge/liveui/components"`. Never use `@/` paths, which mean the app's root.
   - Scripts import each other by relative path. npm packages they need (sweetalert2) go in `package.json` `dependencies`.

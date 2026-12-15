@@ -162,7 +162,8 @@ export default ({ el, props, onUpdate, onDestroy }) => {
   panel.className = "lu-picker-panel lu-picker-panel-" + mode;
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-label", { date: "Choose a date", datetime: "Choose a date and time", time: "Choose a time", month: "Choose a month", year: "Choose a year" }[mode]);
-  panel.hidden = true;
+  // A popover: in the top layer, where no dialog or overflow clips it.
+  panel.popover = "manual";
   let view = { date: "days", datetime: "days", time: "time", month: "months", year: "years" }[mode];
   let cursor; // the day, month or year the keyboard is on: {y, m, d}
   let draft;  // datetime and time: the value being built until Done
@@ -320,7 +321,7 @@ export default ({ el, props, onUpdate, onDestroy }) => {
     return { ...t, h: Math.floor(mins / 60), i: mins % 60 };
   }
 
-  const isOpen = () => !panel.hidden;
+  const isOpen = () => panel.isConnected && panel.matches(":popover-open");
   function open(focus) {
     if (isOpen() || el.disabled || el.readOnly) return;
     const typedNow = typed(mode, el.value);
@@ -329,7 +330,7 @@ export default ({ el, props, onUpdate, onDestroy }) => {
     cursor = start();
     view = { date: "days", datetime: "days", time: "time", month: "months", year: "years" }[mode];
     (el.closest("dialog") || document.body).appendChild(panel);
-    panel.hidden = false;
+    panel.showPopover();
     el.setAttribute("aria-expanded", "true");
     draw(focus);
     place();
@@ -340,7 +341,7 @@ export default ({ el, props, onUpdate, onDestroy }) => {
 
   function close(refocus) {
     if (!isOpen()) return;
-    panel.hidden = true;
+    panel.hidePopover();
     panel.remove();
     el.setAttribute("aria-expanded", "false");
     removeEventListener("scroll", place, true);
