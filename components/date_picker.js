@@ -248,8 +248,11 @@ export default ({ el, props, onUpdate, onDestroy }) => {
       return out;
     };
     return `<div class="lu-picker-clock">
-      <div class="lu-picker-column" role="group" aria-label="Hour">${col("h", 24, 1, v.h)}</div>
-      <div class="lu-picker-column" role="group" aria-label="Minute">${col("i", 60, step, v.i)}</div>
+      <div class="lu-picker-clock-head" aria-hidden="true"><span>Hour</span><span>Min</span></div>
+      <div class="lu-picker-clock-cols">
+        <div class="lu-picker-column" role="group" aria-label="Hour">${col("h", 24, 1, v.h)}</div>
+        <div class="lu-picker-column" role="group" aria-label="Minute">${col("i", 60, step, v.i)}</div>
+      </div>
     </div>`;
   }
 
@@ -271,15 +274,25 @@ export default ({ el, props, onUpdate, onDestroy }) => {
       if (mode === "datetime") body = `<div class="lu-picker-split"><div>${body}</div>${clock()}</div>`;
     }
     panel.innerHTML = body + footer();
-    if (focus) focusCursor();
-    for (const c of panel.querySelectorAll(".lu-picker-column")) {
-      c.querySelector(".lu-picker-selected")?.scrollIntoView({ block: "center" });
+    if (mode === "datetime") {
+      // The clock goes under the calendar where the two don't fit side by side.
+      // Measured at its natural width: the panel's max-width would hide it.
+      panel.classList.remove("lu-picker-stacked");
+      panel.style.maxWidth = "none";
+      const wide = panel.offsetWidth;
+      panel.style.maxWidth = "";
+      if (wide > innerWidth - 16) panel.classList.add("lu-picker-stacked");
     }
+    for (const c of panel.querySelectorAll(".lu-picker-column")) {
+      const sel = c.querySelector(".lu-picker-selected");
+      if (sel) c.scrollTop = sel.offsetTop - c.clientHeight / 2 + sel.offsetHeight / 2;
+    }
+    if (focus) focusCursor();
   }
 
   function focusCursor() {
     const at = panel.querySelector(".lu-picker-grid [tabindex='0'], .lu-picker-column [tabindex='0']");
-    (at || panel.querySelector("button:not([disabled])"))?.focus();
+    (at || panel.querySelector("button:not([disabled])"))?.focus({ preventScroll: true });
   }
 
   // Place the panel under the box, or over it when there's no room below.
@@ -291,12 +304,28 @@ export default ({ el, props, onUpdate, onDestroy }) => {
     panel.style.left = `${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px`;
   }
 
+  // Where the clock starts without a value: now, on a listed minute,
+  // moved inside Min..Max.
+  function startTime() {
+    const t = today();
+    const step = Math.max(1, Math.min(30, props.minuteStep || 5));
+    let mins = Math.round((t.h * 60 + t.i) / step) * step;
+    if (mode === "time") {
+      const at = (iso) => (fromISO("time", iso) ? +iso.slice(0, 2) * 60 + +iso.slice(3, 5) : null);
+      const lo = at(minISO()), hi = at(maxISO());
+      if (lo !== null && mins < lo) mins = Math.ceil(lo / step) * step;
+      if (hi !== null && mins > hi) mins = Math.floor(hi / step) * step;
+    }
+    mins = Math.min(mins, 23 * 60 + 59);
+    return { ...t, h: Math.floor(mins / 60), i: mins % 60 };
+  }
+
   const isOpen = () => !panel.hidden;
   function open(focus) {
     if (isOpen() || el.disabled || el.readOnly) return;
     const typedNow = typed(mode, el.value);
     if (typedNow) value = typedNow;
-    draft = hasTime(mode) ? (value ? { ...value } : { ...today(), i: 0 }) : null;
+    draft = hasTime(mode) ? (value ? { ...value } : startTime()) : null;
     cursor = start();
     view = { date: "days", datetime: "days", time: "time", month: "months", year: "years" }[mode];
     (el.closest("dialog") || document.body).appendChild(panel);
@@ -391,7 +420,8 @@ export default ({ el, props, onUpdate, onDestroy }) => {
     } else if ("now" in ds) {
       const t = today();
       if (hasTime(mode)) {
-        draft = mode === "time" ? { h: t.h, i: t.i } : t;
+        const n = startTime();
+        draft = mode === "time" ? { h: n.h, i: n.i } : n;
         cursor = { y: t.y ?? cursor.y, m: t.m ?? cursor.m, d: t.d ?? cursor.d };
         draw(false);
       } else {
@@ -422,8 +452,10 @@ export default ({ el, props, onUpdate, onDestroy }) => {
       if (next) {
         ev.target.tabIndex = -1;
         next.tabIndex = 0;
-        next.focus();
-        next.scrollIntoView({ block: "nearest" });
+        next.focus({ preventScroll: true });
+        const c = next.parentElement;
+        if (next.offsetTop < c.scrollTop) c.scrollTop = next.offsetTop;
+        else if (next.offsetTop + next.offsetHeight > c.scrollTop + c.clientHeight) c.scrollTop = next.offsetTop + next.offsetHeight - c.clientHeight;
       }
       return;
     }

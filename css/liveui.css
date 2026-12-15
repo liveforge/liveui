@@ -160,7 +160,7 @@
         @apply cursor-default;
     }
     .lu-picker-panel {
-        @apply fixed z-50 flex w-max flex-col gap-2 rounded-lg border border-border bg-background p-3 text-sm
+        @apply fixed z-50 flex max-h-[calc(100vh-1rem)] w-max max-w-[calc(100vw-1rem)] flex-col overflow-y-auto gap-2 rounded-lg border border-border bg-background p-3 text-sm
             text-foreground shadow-lg;
         animation: lu-picker-in 120ms ease-out;
     }
@@ -225,18 +225,40 @@
     .lu-picker-split {
         @apply flex gap-3;
     }
+    /* Beside the calendar the clock is as tall as it; under it (a narrow
+       screen), a fixed height. */
     .lu-picker-split > .lu-picker-clock {
-        @apply border-l border-border pl-3;
+        @apply w-28 border-l border-border pl-3;
+        contain: size; /* its lists scroll; the calendar sets the height */
+    }
+    .lu-picker-stacked .lu-picker-split {
+        @apply flex-col;
+    }
+    .lu-picker-stacked .lu-picker-split > .lu-picker-clock {
+        @apply h-44 w-auto border-t border-l-0 pt-2 pl-0;
     }
     .lu-picker-clock {
-        @apply flex h-[18.5rem] gap-1;
+        @apply flex min-h-0 flex-col gap-1;
     }
     .lu-picker-panel-time .lu-picker-clock {
-        @apply h-56;
+        @apply h-60 w-36;
+    }
+    .lu-picker-clock-head {
+        @apply flex gap-1 text-center text-xs font-medium text-muted-foreground;
+    }
+    .lu-picker-clock-head > span {
+        @apply flex-1;
+    }
+    .lu-picker-clock-cols {
+        @apply flex min-h-0 flex-1 gap-1;
     }
     .lu-picker-column {
-        @apply flex w-12 flex-col gap-0.5 overflow-y-auto px-0.5 py-0.5;
-        scrollbar-width: thin;
+        @apply relative flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain px-0.5 py-3;
+        scrollbar-width: none;
+        mask-image: linear-gradient(transparent, #000 0.75rem, #000 calc(100% - 0.75rem), transparent);
+    }
+    .lu-picker-column::-webkit-scrollbar {
+        display: none;
     }
     .lu-picker-tick {
         @apply h-8 w-full shrink-0;
