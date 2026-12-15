@@ -1,6 +1,15 @@
 # liveui
 
-Components for [laravel-go-liveview](https://github.com/liveforge/laravel-go-liveview): **Button** and **Input**, more to come. They're live components with their templates and styles, so a page uses them like its own.
+Components for [laravel-go-liveview](https://github.com/liveforge/laravel-go-liveview). They're live components with their templates and styles, so a page uses them like its own.
+
+| | |
+|---|---|
+| **Actions** | [Button](#button), [ButtonGroup](#buttongroup), [DropdownMenu](#dropdownmenu), [Tooltip](#tooltip), [Toast](#toast) |
+| **Fields** | [Input](#input) (with addons), [DatePicker](#datepicker), [Textarea](#textarea), [Combobox](#combobox), [Checkbox and Switch](#checkbox-and-switch) |
+| **Overlays and sections** | [Dialog](#dialog), [AlertDialog](#alertdialog), [Tabs](#tabs), [Collapsible](#collapsible) |
+| **Display** | [Badge](#badge), [Card](#card), [Empty](#empty), [Separator](#separator), [Skeleton](#skeleton), [Heading and Typography](#heading-and-typography), [Table](#table), [DataTable](#datatable) |
+
+Options a prop takes from a fixed list (a variant, a size, a tone) are checked when the template loads: a misspelt one is an error, not a silent default. Tones are neutral, info, success, warning and danger throughout.
 
 ## Install
 
@@ -39,13 +48,31 @@ To change a component as the app's own, copy it in: `laravel live:add button` (`
 
 ## Button
 
-`variant` primary (default), secondary, outline, ghost, destructive, link · `size` sm, md, lg, icon · `type` button (default), submit, reset · `disabled` · `loading` · `<slot:icon>` before the label, `<slot:trailing>` after it. Other attributes (`@click`, `name`, `value`, `data-close`) land on the `<button>`.
+`variant` primary (default), secondary, outline, ghost, destructive, link · `size` sm, md, lg, icon · `type` button (default), submit, reset · `disabled` · `loading` · `<slot:icon>` before the label, `<slot:trailing>` after it · `pressed` true, false (a toggle button, `aria-pressed`). Other attributes (`@click`, `name`, `value`, `data-close`) land on the `<button>`.
 
 A button shows a spinner by itself while its request runs (liveview marks it `aria-busy`), and a submit button while its form sends. `loading` holds the spinner for work the server tracks beyond the click.
 
+## ButtonGroup
+
+Buttons joined into one control: `orientation` horizontal (default), vertical. With Button's `pressed` (`:pressed="View == 'list' ? 'true' : 'false'"`) it is a toggle group.
+
+## Tooltip
+
+A hint on hover and focus: `text` or `<slot:content>` · `side` top (default), right, bottom, left · the element it describes as its children. It is linked to that element with `aria-describedby`.
+
+## Toast
+
+A handler sends one, and the layout's `Toaster` shows it:
+
+```go
+live.Send(ctx, components.Toast{Title: "Invoice sent", Description: "The customer will get it by email.", Tone: components.Success})
+```
+
+`Toaster`: `position` bottom-right (default), bottom-center, top-right, top-center · `duration` (5000 ms) · `flash` (a session flash, shown without JavaScript too: `:flash='session("status")'`) · `flash-tone`. Browser code shows one with `LiveUI.toast({ title, description, tone })`.
+
 ## Input
 
-`label` · `name` · `type` (text, email, password, number, tel, url, search, date) · `value` · `placeholder` · `help` · `error` · `no-error` · `bag` · `required` · `disabled` · `read-only` · `prefix`, `suffix` (text inside the field's edges, such as `+1` or `USD`) · `id` (from `name` by default). Other attributes (`autocomplete`, `min`, `@input`) land on the `<input>`. The label, hint and error are linked to the input for screen readers; an error replaces the hint and marks the field invalid.
+`label` · `name` · `type` (text, email, password, number, tel, url, search, date) · `value` · `placeholder` · `help` · `error` · `no-error` · `bag` · `required` · `disabled` · `read-only` · `prefix`, `suffix` (text inside the field's edges, such as `+1` or `USD`) · `id` (from `name` by default) · `<slot:start>`, `<slot:end>` (a button or select joined to the field's edge). Other attributes (`autocomplete`, `min`, `@input`) land on the `<input>`. The label, hint and error are linked to the input for screen readers; an error replaces the hint and marks the field invalid.
 
 An Input shows the form's error for its `name` by itself, from validation or the handler's `live.Invalid`: no `error` to pass. `error="…"` sets one by hand and wins, `no-error` turns it off, and `bag="login"` reads a named form's errors. With liveview v0.20.0 or later, editing the field also clears its error until the next submit, and a failed submit focuses the first invalid field.
 
@@ -54,6 +81,20 @@ An Input shows the form's error for its `name` by itself, from validation or the
 `mode` date (default), datetime, time, month, year · `name` · `value` · `min`, `max` · `minute-step` (5) · `placeholder` · `required` · `disabled` · `read-only`. Input draws one for `type="date"`, `datetime`, `time`, `month` and `year`.
 
 Without JavaScript it is the browser's own field. With it, it is a text box that takes what people type (`15/12/2026`, `15/12/2026 2:30 pm`, `14:30`, `Dec 2026`, `2026`) and opens a calendar, month, year or clock panel; arrows, PageUp/PageDown, Home/End and Escape work in the panel, and days outside `min`..`max` can't be picked. The form always sends ISO (`2026-12-15`, `2026-12-15T14:30`, `14:30`, `2026-12`, `2026`), and `value`, `min` and `max` are written the same way. Needs liveview v0.20.0 or later, which ships a kit's component scripts.
+
+## Textarea
+
+`label` · `name` · `value` · `placeholder` · `help` · `rows` (3) · `max-length` (with a counter under it) · `auto-grow` · `required` · `disabled` · `read-only`, and the form's error by itself, as Input.
+
+## Combobox
+
+A searchable select for a list from the database: `label` · `name` · `value` · `:options` (`[]components.Option{Value, Label, Hint}`) or `url` (searched on the server: it gets `?q=` and answers a JSON list of options, or `{data: […]}`) · `selected` (the label of the value, for a `url` list) · `placeholder` · `search` · `empty` · `clearable` · `help` · `required` · `disabled`, and the form's error by itself.
+
+It is a `<select>` first, so a form sends it with or without JavaScript; the script adds the search box, keyboard and a panel that opens over dialogs.
+
+## Checkbox and Switch
+
+`label` (or the label as children) · `description` · `name` · `value` · `checked` · `required` · `disabled`, and the form's error by itself. Checkbox also takes `indeterminate`; Switch is a checkbox with `role="switch"`.
 
 ## Dialog
 
@@ -80,6 +121,50 @@ A yes-or-no question before something that can't be undone: `:open` · `tone` ne
 `:value` (a `live.State[string]`: the page hears which tab is open and can switch it) or a plain `value` · `variant` line (default), segment. Its children are `TabPanel`s: `value`, `label`, `count`, `disabled`. Without JavaScript the panels show one under the other, each under its heading.
 
 Needs liveview v0.20.0 or later: a plain `value` fills the State, and a kit's scripts are shipped.
+
+## Collapsible
+
+A section that opens and closes, a `<details>`: `title` or `<slot:trigger>` · `open` (the server can open or close it; what the user opened stays) · the content as children.
+
+## Badge
+
+`tone` · `variant` soft (default), solid, outline · `dot` · `<slot:icon>` · the text as children.
+
+## Card
+
+`title` · `description` · `<slot:header>` (in place of both) · `<slot:action>` (beside the title) · the body as children · `<slot:footer>` · `flush` (no padding, for a table inside).
+
+## Empty
+
+What a list shows with nothing in it: `title` · `description` · `<slot:icon>` · buttons as children.
+
+## Separator
+
+`orientation` horizontal (default), vertical · `label` (text in the line: "or").
+
+## Skeleton
+
+A placeholder while something loads, for `<Suspense>`'s fallback: `shape` line (default), circle, block · `lines`.
+
+## Heading and Typography
+
+`Heading` `level` 1–4 (2 by default). `Typography` `variant` body (default), lead, large, small, muted, quote, code.
+
+## Table
+
+A styled `<table>` for a short list: `caption` · `dense` · `striped` · `<thead>` and `<tbody>` as children.
+
+## DataTable
+
+The frame of a table searched, sorted and paged on the server: a search box, headers that sort, the pager, rows per page and the empty state. Its owner draws the rows and loads one page when it emits `query`:
+
+```html
+<DataTable :columns="Columns" :query="Query" :total="Total" noun="order" @query="Load">
+  {{ for _, o := range Orders }}<tr><td>{{ o.Customer }}</td><td>{{ o.Amount() }}</td></tr>{{ end }}
+</DataTable>
+```
+
+`:columns` (`[]components.Column{Key, Label, Sortable, Numeric}`) · `:query` (`components.TableQuery`: search, sort, desc, page, per page) · `total` · `title`, `description` · `searchable` · `placeholder` · `noun` (named and made plural in "Showing 1–10 of 57 orders") · `empty-title`, `empty-text` · `sizes` · `<slot:toolbar>`, `<slot:header>`, `<slot:empty>`, `<slot:footer>`. `components.QueryOf(url.Values)` and `query.Values()` keep it in the URL; the example's Tables page is the reference.
 
 ## Examples
 
