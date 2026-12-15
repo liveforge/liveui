@@ -1,0 +1,84 @@
+package fields
+
+import (
+	"context"
+	"fmt"
+	"strings"
+
+	live "github.com/liveforge/laravel-go-liveview"
+	"go.laravel.com/web"
+
+	"github.com/liveforge/liveui/components"
+)
+
+// Fields shows Checkbox, Switch, Textarea, Input's start and end slots
+// and Combobox, and a form whose handler checks them.
+type Fields struct {
+	live.LiveComponent
+	Got string
+}
+
+// Countries are a short list, searched in the browser.
+var Countries = []components.Option{
+	{Value: "ar", Label: "Argentina"}, {Value: "au", Label: "Australia"},
+	{Value: "br", Label: "Brazil"}, {Value: "ca", Label: "Canada"},
+	{Value: "de", Label: "Germany", Hint: "EU"}, {Value: "in", Label: "India"},
+	{Value: "jp", Label: "Japan"}, {Value: "ke", Label: "Kenya"},
+	{Value: "mx", Label: "Mexico"}, {Value: "nl", Label: "Netherlands", Hint: "EU"},
+	{Value: "ng", Label: "Nigeria"}, {Value: "tz", Label: "Tanzania"},
+	{Value: "gb", Label: "United Kingdom"},
+}
+
+// Suppliers stand in for a table too long to send: Search answers the
+// Combobox's url.
+var Suppliers = func() []components.Option {
+	names := []string{"Northwind Traders", "Contoso Supplies", "Fabrikam Goods", "Blue Yonder Imports",
+		"Harbor Packaging", "Summit Paper Co.", "Evergreen Textiles", "Atlas Hardware",
+		"Brightside Lighting", "Coastal Ceramics", "Riverbend Foods", "Silverline Electronics",
+		"Maple & Oak Furniture", "Granite Tools", "Sunrise Stationery", "Willow Garden Supply"}
+	out := make([]components.Option, len(names))
+	for i, n := range names {
+		out[i] = components.Option{Value: fmt.Sprint(100 + i), Label: n, Hint: fmt.Sprintf("SUP-%d", 100+i)}
+	}
+	return out
+}()
+
+// Search is the suppliers' list for the Combobox: GET ?q=, at most 8.
+func Search(r *web.Request) *web.Response {
+	q := strings.ToLower(r.URL.Query().Get("q"))
+	found := []components.Option{}
+	for _, e := range Suppliers {
+		if strings.Contains(strings.ToLower(e.Label), q) && len(found) < 8 {
+			found = append(found, e)
+		}
+	}
+	return web.JSON(found)
+}
+
+// QuoteForm is the form Request takes.
+type QuoteForm struct {
+	Country  string `json:"country"`
+	Supplier string `json:"supplier"`
+	Details  string `json:"details"`
+	Budget   string `json:"budget"`
+	Terms    string `json:"terms"`
+	Updates  string `json:"updates"`
+}
+
+// Request checks the form as a handler would and shows what it read.
+func (f *Fields) Request(ctx context.Context, q QuoteForm) error {
+	switch {
+	case q.Country == "":
+		return live.Invalid("country", "Pick the country to ship to.")
+	case q.Supplier == "":
+		return live.Invalid("supplier", "Pick a supplier.")
+	case len([]rune(strings.TrimSpace(q.Details))) < 20:
+		return live.Invalid("details", "Say a little more: at least 20 characters.")
+	case q.Terms == "":
+		return live.Invalid("terms", "Accept the terms to send the request.")
+	}
+	f.Got = fmt.Sprintf("country=%s supplier=%s budget=%s updates=%t details=%q", q.Country, q.Supplier, q.Budget, q.Updates != "", q.Details)
+	return nil
+}
+
+func (f *Fields) Countries() []components.Option { return Countries }

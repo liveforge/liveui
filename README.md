@@ -1,134 +1,182 @@
 # liveui
 
-Reusable components for [laravel-go-liveview](https://github.com/liveforge/laravel-go-liveview):
+Components for [laravel-go-liveview](https://github.com/liveforge/laravel-go-liveview). They're live components with their templates and styles, so a page uses them like its own.
 
-| Package | Components |
+| | |
 |---|---|
-| `github.com/liveforge/liveui/dialog` | `Dialog` (a modal), `ConfirmAction` (asks, then sends a request) |
-| `github.com/liveforge/liveui/menu` | `RowMenu` (a row's actions popover) |
-| `github.com/liveforge/liveui/feedback` | `EmptyState`, `TableSkeleton` |
-| `github.com/liveforge/liveui/document` | `DocumentViewer` (a document in the dialog) |
+| **Actions** | [Button](#button), [ButtonGroup](#buttongroup), [DropdownMenu](#dropdownmenu), [Tooltip](#tooltip), [Toast](#toast) |
+| **Fields** | [Input](#input) (with addons), [DatePicker](#datepicker), [Textarea](#textarea), [Combobox](#combobox), [Checkbox and Switch](#checkbox-and-switch) |
+| **Overlays and sections** | [Dialog](#dialog), [AlertDialog](#alertdialog), [Tabs](#tabs), [Collapsible](#collapsible) |
+| **Display** | [Badge](#badge), [Card](#card), [Empty](#empty), [Separator](#separator), [Skeleton](#skeleton), [Heading and Typography](#heading-and-typography), [Table](#table), [DataTable](#datatable) |
 
-Badges are CSS: `<span class="lu-badge lu-badge-success">Approved</span>`
-(neutral, info, warning, success, danger).
-
-liveui is one repository that is both a Go module (the components and
-their templates) and an npm package (their scripts and styles), at the
-same version. It needs laravel-go-liveview v0.18.12 or later, with Vite
-and Tailwind v4.
+Options a prop takes from a fixed list (a variant, a size, a tone) are checked when the template loads: a misspelt one is an error, not a silent default. Tones are neutral, info, success, warning and danger throughout.
 
 ## Install
 
-Go:
-
 ```sh
-go get github.com/liveforge/liveui@main
+go get github.com/liveforge/liveui
+npm install github:liveforge/liveui
 ```
 
-npm:
-
-```sh
-npm install github:liveforge/liveui#main
-```
-
-In `resources/css/app.css`, after Tailwind:
+In the app's stylesheet, after Tailwind:
 
 ```css
 @import "tailwindcss";
-@import "liveui/css/theme.css"; /* only if the app has no shadcn colour tokens */
+@import "liveui/css/theme.css"; /* default colours; leave out when the app has shadcn tokens */
 @import "liveui/css";
 ```
 
-`liveui/css` uses the shadcn tokens (`background`, `foreground`,
-`primary`, `muted`, `popover`, `border`, `ring`, `destructive` and their
-`-foreground` pairs); `theme.css` supplies defaults for an app without
-them.
-
-Import each package you use once in Go, so its components register. A
-blank import is enough, for example in `handlers/pages/live.go`:
-
-```go
-import (
-	_ "github.com/liveforge/liveui/dialog"
-	_ "github.com/liveforge/liveui/menu"
-)
-```
-
-## Use
-
-A template imports a component by its Go package and name:
+Import a component in a template by its package and name, and the package once in Go so it registers:
 
 ```html
-<main>
-  <script setup>
-    import Dialog from "github.com/liveforge/liveui/dialog"
-  </script>
+<script setup>
+  import Button from "github.com/liveforge/liveui/components"
+  import Input from "github.com/liveforge/liveui/components"
+</script>
 
-  <button class="lu-button" @click="Show">Edit</button>
-  <Dialog :open="Showing" size="sm">
-    <slot:title>Edit profile</slot:title>
-    <slot:description>Changes save when you press Save.</slot:description>
-    …the body…
-    <slot:footer>
-      <button type="button" class="lu-button-secondary" data-close>Cancel</button>
-    </slot:footer>
-  </Dialog>
-</main>
+<form @submit="Save">
+  <Input label="Email" name="email" type="email" required help="We'll send the receipt here." />
+  <Button type="submit">Save</Button>
+</form>
 ```
 
 ```go
-type Profile struct {
-	live.LiveComponent
-	Showing live.State[bool]
-}
-
-func (p *Profile) Show(context.Context) error { p.Showing.Set(true); return nil }
+import _ "github.com/liveforge/liveui/components"
 ```
 
-The dialog closes itself (Escape, its ×, a `data-close` button) by
-setting `Showing` false; no Close handler is needed.
+To change a component as the app's own, copy it in: `laravel live:add button` (`--list`, `--dry-run`).
 
-If the app has a component of the same name, import the kit's with
-`Liveui` in front: `import LiveuiDialog from "github.com/liveforge/liveui/dialog"`.
+## Button
 
-`internal/gallery/gallery.html` uses every component.
+`variant` primary (default), secondary, outline, ghost, destructive, link · `size` sm, md, lg, icon · `type` button (default), submit, reset · `disabled` · `loading` · `<slot:icon>` before the label, `<slot:trailing>` after it · `pressed` true, false (a toggle button, `aria-pressed`). Other attributes (`@click`, `name`, `value`, `data-close`) land on the `<button>`.
 
-### ConfirmAction
+A button shows a spinner by itself while its request runs (liveview marks it `aria-busy`), and a submit button while its form sends. `loading` holds the spinner for work the server tracks beyond the click.
+
+## ButtonGroup
+
+Buttons joined into one control: `orientation` horizontal (default), vertical. With Button's `pressed` (`:pressed="View == 'list' ? 'true' : 'false'"`) it is a toggle group.
+
+## Tooltip
+
+A hint on hover and focus: `text` or `<slot:content>` · `side` top (default), right, bottom, left · the element it describes as its children. It is linked to that element with `aria-describedby`.
+
+## Toast
+
+A handler sends one, and the layout's `Toaster` shows it:
+
+```go
+live.Send(ctx, components.Toast{Title: "Invoice sent", Description: "The customer will get it by email.", Tone: components.Success})
+```
+
+`Toaster`: `position` bottom-right (default), bottom-center, top-right, top-center · `duration` (5000 ms) · `flash` (a session flash, shown without JavaScript too: `:flash='session("status")'`) · `flash-tone`. Browser code shows one with `LiveUI.toast({ title, description, tone })`.
+
+## Input
+
+`label` · `name` · `type` (text, email, password, number, tel, url, search, date) · `value` · `placeholder` · `help` · `error` · `no-error` · `bag` · `required` · `disabled` · `read-only` · `prefix`, `suffix` (text inside the field's edges, such as `+1` or `USD`) · `id` (from `name` by default) · `<slot:start>`, `<slot:end>` (a button or select joined to the field's edge). Other attributes (`autocomplete`, `min`, `@input`) land on the `<input>`. The label, hint and error are linked to the input for screen readers; an error replaces the hint and marks the field invalid.
+
+An Input shows the form's error for its `name` by itself, from validation or the handler's `live.Invalid`: no `error` to pass. `error="…"` sets one by hand and wins, `no-error` turns it off, and `bag="login"` reads a named form's errors. With liveview v0.20.0 or later, editing the field also clears its error until the next submit, and a failed submit focuses the first invalid field.
+
+## DatePicker
+
+`mode` date (default), datetime, time, month, year · `name` · `value` · `min`, `max` · `minute-step` (5) · `placeholder` · `required` · `disabled` · `read-only`. Input draws one for `type="date"`, `datetime`, `time`, `month` and `year`.
+
+Without JavaScript it is the browser's own field. With it, it is a text box that takes what people type (`15/12/2026`, `15/12/2026 2:30 pm`, `14:30`, `Dec 2026`, `2026`) and opens a calendar, month, year or clock panel; arrows, PageUp/PageDown, Home/End and Escape work in the panel, and days outside `min`..`max` can't be picked. The form always sends ISO (`2026-12-15`, `2026-12-15T14:30`, `14:30`, `2026-12`, `2026`), and `value`, `min` and `max` are written the same way. Needs liveview v0.20.0 or later, which ships a kit's component scripts.
+
+## Textarea
+
+`label` · `name` · `value` · `placeholder` · `help` · `rows` (3) · `max-length` (with a counter under it) · `auto-grow` · `required` · `disabled` · `read-only`, and the form's error by itself, as Input.
+
+## Combobox
+
+A searchable select for a list from the database: `label` · `name` · `value` · `:options` (`[]components.Option{Value, Label, Hint}`) or `url` (searched on the server: it gets `?q=` and answers a JSON list of options, or `{data: […]}`) · `selected` (the label of the value, for a `url` list) · `placeholder` · `search` · `empty` · `clearable` · `help` · `required` · `disabled`, and the form's error by itself.
+
+It is a `<select>` first, so a form sends it with or without JavaScript; the script adds the search box, keyboard and a panel that opens over dialogs.
+
+## Checkbox and Switch
+
+`label` (or the label as children) · `description` · `name` · `value` · `checked` · `required` · `disabled`, and the form's error by itself. Checkbox also takes `indeterminate`; Switch is a checkbox with `role="switch"`.
+
+## Dialog
+
+`:open` (a `live.State[bool]`: it shows while true) · `size` sm, md (default), lg, xl, full · `backdrop` static (default: a click outside only nudges it), close · `<slot:title>`, `<slot:description>`, the body as its children, buttons in `<slot:footer>`. Escape, its × and any `data-close` button set the State false where its owner holds it, so there is no close handler to write. It won't close while a form in it is sending, and gives the focus back to what opened it. On small screens it is a sheet from the bottom.
 
 ```html
-<ConfirmAction :open="Deleting" :action="DeleteURL" label="Delete" tone="destructive" @success="Deleted">
-  <slot:title>Delete {{ Name }}?</slot:title>
-  This can’t be undone.
-</ConfirmAction>
+<Dialog :open="Editing">
+  <slot:title>Edit order</slot:title>
+  <form id="edit-order" @submit="Save">…</form>
+  <slot:footer><Button type="submit" form="edit-order">Save</Button></slot:footer>
+</Dialog>
 ```
 
-It asks in a SweetAlert, sends `method` (delete by default) to `action`
-with the XSRF header, shows a 422's message in the alert, and emits
-`success` when done.
+## AlertDialog
 
-### RowMenu
+A yes-or-no question before something that can't be undone: `:open` · `tone` neutral, danger (a red button) · `action` ("Continue") · `cancel` ("Cancel") · `<slot:title>` · the text as its children · `@confirm`. Its button runs `@confirm` with a spinner and closes it; Cancel and Escape only close it.
+
+## DropdownMenu
+
+`label` (the button's text) or `<slot:trigger>` · `variant`, `size` as Button's (outline by default) · `align` start, end. Its children are `MenuItem` (a button: `@click`, `tone` neutral or danger, `shortcut`, `disabled`, `<slot:icon>`), `MenuLink` (the same with `href`), `MenuLabel` and `MenuSeparator`. It opens over everything, dialogs included; arrows, Home/End, typing a letter and Escape work in it.
+
+## Tabs
+
+`:value` (a `live.State[string]`: the page hears which tab is open and can switch it) or a plain `value` · `variant` line (default), segment. Its children are `TabPanel`s: `value`, `label`, `count`, `disabled`. Without JavaScript the panels show one under the other, each under its heading.
+
+Needs liveview v0.20.0 or later: a plain `value` fills the State, and a kit's scripts are shipped.
+
+## Collapsible
+
+A section that opens and closes, a `<details>`: `title` or `<slot:trigger>` · `open` (the server can open or close it; what the user opened stays) · the content as children.
+
+## Badge
+
+`tone` · `variant` soft (default), solid, outline · `dot` · `<slot:icon>` · the text as children.
+
+## Card
+
+`title` · `description` · `<slot:header>` (in place of both) · `<slot:action>` (beside the title) · the body as children · `<slot:footer>` · `flush` (no padding, for a table inside).
+
+## Empty
+
+What a list shows with nothing in it: `title` · `description` · `<slot:icon>` · buttons as children.
+
+## Separator
+
+`orientation` horizontal (default), vertical · `label` (text in the line: "or").
+
+## Skeleton
+
+A placeholder while something loads, for `<Suspense>`'s fallback: `shape` line (default), circle, block · `lines`.
+
+## Heading and Typography
+
+`Heading` `level` 1–4 (2 by default). `Typography` `variant` body (default), lead, large, small, muted, quote, code.
+
+## Table
+
+A styled `<table>` for a short list: `caption` · `dense` · `striped` · `<thead>` and `<tbody>` as children.
+
+## DataTable
+
+The frame of a table searched, sorted and paged on the server: a search box, headers that sort, the pager, rows per page and the empty state. Its owner draws the rows and loads one page when it emits `query`:
 
 ```html
-<RowMenu>
-  <a href="…" class="lu-menu-item lu-menu-item-primary">View</a>
-  <button type="button" class="lu-menu-item" @click="Edit(row.ID)">Edit</button>
-  <div class="lu-menu-separator"></div>
-  <button type="button" class="lu-menu-item lu-menu-item-destructive" @click="Delete(row.ID)">Delete</button>
-</RowMenu>
+<DataTable :columns="Columns" :query="Query" :total="Total" noun="order" @query="Load">
+  {{ for _, o := range Orders }}<tr><td>{{ o.Customer }}</td><td>{{ o.Amount() }}</td></tr>{{ end }}
+</DataTable>
 ```
 
-### EmptyState, TableSkeleton, DocumentViewer
+`:columns` (`[]components.Column{Key, Label, Sortable, Numeric}`) · `:query` (`components.TableQuery`: search, sort, desc, page, per page) · `total` · `title`, `description` · `searchable` · `placeholder` · `noun` (named and made plural in "Showing 1–10 of 57 orders") · `empty-title`, `empty-text` · `sizes` · `<slot:toolbar>`, `<slot:header>`, `<slot:empty>`, `<slot:footer>`. `components.QueryOf(url.Values)` and `query.Values()` keep it in the URL; the example's Tables page is the reference.
 
-```html
-<EmptyState title="No permits" text="Register one to see it here." />
-<TableSkeleton rows="5" />
-<DocumentViewer :src="PdfURL" title="Permit" label="View permit" variant="link" />
-```
+## Examples
 
-## Develop
+`examples/` is a Laravel for Go app with a page for each component in each of its variants and states, and tests for them:
 
 ```sh
-go test ./...
+cd examples
+npm install && npm run build
+go run . serve        # http://localhost:8000
+go test ./tests/...
 ```
 
-The tests render `internal/gallery`.
+## Versions
+
+One tag, `vX.Y.Z`, versions the Go module and the npm package (`github:liveforge/liveui#vX.Y.Z`). `laravel live:upgrade` moves liveui with liveview.

@@ -1,6 +1,6 @@
 {
   "name": "liveui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Reusable components for laravel-go-liveview",
   "type": "module",
   "repository": {
@@ -17,11 +17,7 @@
       "style": "./css/theme.css",
       "default": "./css/theme.css"
     },
-    "./js/*": "./js/*",
     "./live-kit.json": "./live-kit.json"
-  },
-  "dependencies": {
-    "sweetalert2": "^11.22.0"
   },
   "peerDependencies": {
     "laravel-go-liveview": "*",

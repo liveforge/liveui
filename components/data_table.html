@@ -1,0 +1,85 @@
+<div class="lu-data-table">
+  {{ if Header != "" || Title != "" || Toolbar != "" }}
+    <header class="lu-data-table-head">
+      {{ if Header != "" }}<div class="min-w-0">{{ Header }}</div>{{ else if Title != "" }}
+        <div class="lu-card-heading">
+          <h2 class="lu-card-title">{{ Title }}</h2>
+          {{ if Description != "" }}<p class="lu-card-description">{{ Description }}</p>{{ end }}
+        </div>
+      {{ end }}
+      {{ if Toolbar != "" }}<div class="lu-data-table-toolbar">{{ Toolbar }}</div>{{ end }}
+    </header>
+  {{ end }}
+  {{ if Searchable }}
+    <div class="lu-input lu-data-table-search">
+      <span class="lu-input-addon lu-input-start">{{ Glyph("search") }}</span>
+      <input type="search" name="q" value="{{ Query.Search }}" placeholder="{{ Placeholder }}" aria-label="{{ Placeholder }}" autocomplete="off" @input.debounce.300ms="Search">
+    </div>
+  {{ end }}
+
+  <div class="lu-data-table-frame{{ Flush ? " lu-data-table-flush" : "" }}">
+    <div class="lu-table-wrap">
+      <table class="lu-table">
+        {{ if Title != "" }}<caption class="sr-only">{{ Title }}</caption>{{ end }}
+        <thead>
+          <tr>
+            {{ for _, column := range Columns }}
+              <th scope="col" {{ with v := Sorted(column.Key) }}aria-sort="{{ v }}"{{ end }} class="{{ column.Numeric ? "lu-num " : "" }}{{ column.Class }}">
+                {{ if column.Sortable }}
+                  <button type="button" class="lu-sort-button" @click="SortBy(column.Key)">{{ column.Label }}{{ SortIcon(column.Key) }}</button>
+                {{ else }}{{ column.Label }}{{ end }}
+              </th>
+            {{ end }}
+          </tr>
+        </thead>
+        <tbody>
+          {{ if Total > 0 }}{{ Children }}{{ else }}
+            <tr class="lu-data-table-empty">
+              <td colspan="{{ len(Columns) }}">
+                {{ if Empty != "" }}{{ Empty }}{{ else }}
+                  <div class="lu-data-table-nothing">
+                    <span class="lu-empty-icon">{{ Glyph("inbox") }}</span>
+                    {{ if Query.Search != "" }}
+                      <p class="lu-empty-title">No matches</p>
+                      <p class="lu-empty-description">Nothing matches “{{ Query.Search }}”.</p>
+                    {{ else }}
+                      <p class="lu-empty-title">{{ EmptyTitle }}</p>
+                      {{ if EmptyText != "" }}<p class="lu-empty-description">{{ EmptyText }}</p>{{ end }}
+                    {{ end }}
+                  </div>
+                {{ end }}
+              </td>
+            </tr>
+          {{ end }}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {{ if Total > 0 }}
+    <div class="lu-data-table-foot">
+      <div class="lu-data-table-summary">
+        {{ if Footer != "" }}<span>{{ Footer }}</span>{{ else }}
+          <span><b>{{ From }}–{{ To }}</b> of <b>{{ Total }}</b> {{ Rows }}</span>
+        {{ end }}
+        {{ if Resizable }}
+          <label class="lu-data-table-size">
+            Rows per page
+            <select name="per_page" @change="Resize">
+              {{ for _, n := range SizeOptions }}<option value="{{ n }}" {{ if n == Size }}selected{{ end }}>{{ n }}</option>{{ end }}
+            </select>
+          </label>
+        {{ end }}
+      </div>
+      {{ if Last > 1 }}
+        <nav aria-label="Pagination" class="lu-pager">
+          <button type="button" class="lu-page" @click="GoTo(Prev)" aria-label="Previous page" {{ if Page <= 1 }}disabled{{ end }}>{{ Glyph("chevron-left") }}</button>
+          {{ for _, p := range Pages }}
+            <button type="button" class="lu-page" @click="GoTo(p)" aria-label="Page {{ p }}" {{ if p == Page }}aria-current="page"{{ end }}>{{ p }}</button>
+          {{ end }}
+          <button type="button" class="lu-page" @click="GoTo(Next)" aria-label="Next page" {{ if Page >= Last }}disabled{{ end }}>{{ Glyph("chevron-right") }}</button>
+        </nav>
+      {{ end }}
+    </div>
+  {{ end }}
+</div>

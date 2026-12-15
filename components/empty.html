@@ -1,0 +1,6 @@
+<div class="lu-empty">
+  <div class="lu-empty-icon" aria-hidden="true">{{ if Icon != "" }}{{ Icon }}{{ else }}{{ Inbox }}{{ end }}</div>
+  {{ if Title != "" }}<h3 class="lu-empty-title">{{ Title }}</h3>{{ end }}
+  {{ if Description != "" }}<p class="lu-empty-description">{{ Description }}</p>{{ end }}
+  {{ if Children != "" }}<div class="lu-empty-actions">{{ Children }}</div>{{ end }}
+</div>

@@ -1,6 +1,6 @@
 # liveui
 
-A kit of reusable components for [laravel-go-liveview](https://github.com/liveforge/laravel-go-liveview). Apps import them by Go package (`import Dialog from "github.com/liveforge/liveui/dialog"`) or copy them in with `live add`.
+A kit of reusable components for [laravel-go-liveview](https://github.com/liveforge/laravel-go-liveview). Apps import them by Go package (`import Button from "github.com/liveforge/liveui/components"`) or copy them in with `live add`.
 
 One repository is two packages at the same version:
 
@@ -9,29 +9,59 @@ One repository is two packages at the same version:
 
 ## Layout
 
-- `dialog/`, `menu/`, `feedback/`, `document/`: components, grouped by domain. A package holds a few related components, not one each.
+- `components/`: every component, in one package. A component is `<name>.go` and `<name>.html` side by side.
 - `internal/icon`: the SVG icons the components draw. Kit templates can't rely on an app's `icon` helper, so a component exposes a method returning `icon.SVG(...)`.
-- `internal/gallery`: a page using every component. The tests render it; keep it showing each component and each of its states.
-- `js/`: scripts the templates' `<script setup>` load, by relative path (`../js/dialog`).
+- `examples/`: a Laravel for Go app (its own `go.mod`, liveui from `../`, the npm package from `file:..`) with one page per component showing each variant and state, and feature tests in `examples/tests/feature`. Keep a component's page and tests in step with it.
+- `js/` (when a component needs a script): loaded by relative path from a template's `<script setup>`.
 - `css/liveui.css`: the components' classes. `css/theme.css` supplies default colour tokens for apps without their own.
+
+## Working on a component
+
+Every change a user can see is checked by eye with the user, not only by tests:
+
+1. Run the example app (`cd examples && npm run build && go run . serve --port 8766`, or `laravel live:dev`) and open the component's page in the built-in browser (the Browser pane: `preview_start` with the page's URL), brought to the front so the user sees it.
+2. Show the one component being worked on: its page, and the state that changed (click it into loading, submit the form so the error shows).
+3. Ask the user how it feels and what to change (look, spacing, states, wording) before moving on to the next component or calling it done. Apply the feedback and show it again.
 
 ## Rules
 
 - **Components follow liveview's rules.** Each is a struct embedding `live.Component` or `live.LiveComponent`, with `<name>.html` beside it in the same package.
-- **Registration files:** every package commits a `zz_live_register.go` (`//go:embed *.html`, `_live.Files`, one `_live.Register[T]()` per component). Add the new type there when you add a component; nothing generates it in this repo.
+- **Registration files:** `components/zz_live_register.go` registers each component and embeds its templates and setup scripts. Run `go run github.com/liveforge/laravel-go-liveview/cmd/live register` in `components/` after adding one, and again in `examples/` for the app's own; never edit them by hand.
 - **Template syntax:** write templates in liveview's Go syntax (`{{ Title }}`, `{{ if Footer != "" }}`, `{{ for _, x := range Items }}`, `:open="Open"`).
-- **One root element.** A `<script setup>` goes inside the template's root element.
+- **One root element.** A `<script setup>` (inline, or `src="./x.js"` for a long one) follows it. The script's `el` is the element marked `attrs` when there is one (Input's `<input>`, Combobox's `<select>`), else the root: write `el.matches("select") ? el : el.querySelector("select")` and reach the wrapper with `closest`.
+- **Scripts and patches.** A patch morphs the server's markup into the page, so what a script does to it must survive that:
+  - Never set an `id` on an element the server drew: the client pairs elements by id, and one it didn't send makes it draw the element (and the field around it) anew. Link elements for ARIA by element (`ariaLabelledByElements`, `ariaControlsElements`, `ariaDescribedByElements`), not by id.
+  - Attributes a script sets stay only on its own root (and on elements marked `lv-ignore`); on other elements set them again in `onUpdate`.
+  - Elements a script fills (a trigger, a panel, a note) are in the template marked `lv-ignore`, not created and appended: an extra child makes the client draw its parent anew.
+  - A floating panel opens as a popover (`popover="manual"`, `showPopover()`), in the top layer, where a dialog's transform or overflow can't move or clip it; keep it inside the component (or the dialog) so it isn't inert behind a modal. DropdownMenu and Combobox are the references.
 - **Imports:**
-  - A kit template imports another kit component by Go package: `import Dialog from "github.com/liveforge/liveui/dialog"`. Never use `@/` paths, which mean the app's root.
+  - A kit template imports another kit component by Go package: `import Button from "github.com/liveforge/liveui/components"`. Never use `@/` paths, which mean the app's root.
   - Scripts import each other by relative path. npm packages they need (sweetalert2) go in `package.json` `dependencies`.
-- **Text is the caller's.** Titles, descriptions and button labels a dialog shows are slots (`<slot:title>`, `<slot:description>`, `<slot:footer>`) or props, never strings built in Go.
+- **Known options are option sets.** A prop that takes one of a fixed list (a variant, size, tone, type) has a named type with constants and a `Values()` method listing them, never a plain `string` with the list in a comment:
+
+  ```go
+  // InputType is the kind of value an Input takes.
+  type InputType string
+
+  const (
+  	Text  InputType = "text"
+  	Email InputType = "email" // checked for an @ by the browser
+  )
+
+  func (InputType) Values() []InputType { return []InputType{Text, Email} }
+  ```
+
+  liveview then refuses any other value when templates load, and the editor completes the values with each constant's comment, so write a comment where the choice needs explaining. Name the type after the component and prop (`ButtonVariant`, `ButtonSize`, `InputType`), keep it beside the component, and give the prop a `default` from the list. Free text (labels, placeholders) stays `string`.
+- **Text is the caller's.** Labels, hints and other words a component shows are slots (`<slot:icon>`, children) or props, never strings built in Go.
 - **State:** what holds a component open is a `live.State[bool]` passed as `:open`, tagged `live:",show"`. The component closes itself by setting it false (the script's `set("open", false)`), so callers write no Close handler.
 - **Styling:**
-  - Classes the kit defines start with `lu-` (`lu-dialog`, `lu-menu-item`, `lu-badge-success`), so they can't clash with an app's own.
+  - Classes the kit defines start with `lu-` (`lu-button`, `lu-input`, `lu-field-error`), so they can't clash with an app's own.
   - Colours come from the shadcn tokens (`background`, `foreground`, `primary`, `muted`, `popover`, `border`, `ring`, `destructive` and their `-foreground` pairs), never hard-coded hex. A token a new style needs goes into `css/theme.css` too.
-  - `css/liveui.css` lists each component folder with `@source`, so Tailwind sees the classes its templates use: add a new folder there.
+  - Styles live in `css/components/<group>.css` (button, input, date-picker, forms, display, actions), each in `@layer components`; `css/liveui.css` imports them and names `components/` with `@source`, so Tailwind sees the classes its templates use. `TestEveryOptionHasItsStyle` checks each option set's classes exist.
 - **No app concerns.** No feature flags, permissions, routes or Laravel types in the kit. The app decides whether to draw a component and passes URLs as props.
-- **Copyable.** `live add` copies a package with the packages it imports from the kit and the scripts its templates load, then rewrites the kit's import paths. Keep each package self-contained apart from those imports, and don't reach into another package's files.
+- **Form fields find their own error.** A component that is a form field (it takes a `Name`) shows the form's error for that name by itself, as Flux, Nuxt UI and shadcn's Form do: its template reads `error .Name .Bag`, an `Error` prop given by the caller wins, `NoError` turns it off and `Bag` picks a named form's errors. Never make the caller pass `:error='error("…")'`. The field marks itself `aria-invalid`, points `aria-describedby` at its message, gives the message `role="alert"`, and lets the error replace its hint; liveview clears all of that while the user edits the field (`data-lv-edited`, so style the invalid look with `:not(:has([data-lv-edited]))`) and focuses the first invalid field after a failed submit. Input is the reference.
+- **Copyable.** `live add` copies a package with the packages it imports from the kit and the scripts its templates load, then rewrites the kit's import paths.
+- **Examples and doc comments use a neutral subject: an online store** (orders, products, customers, suppliers, invoices, deliveries), with placeholder names like Northwind or Contoso and `example.com` addresses. Never recruitment or hiring (applicants, vacancies, employers, permits, interviews, salaries), and nothing tied to one country's government or IDs.
 - **Comments:** keep them few, for a non-obvious why; doc comments on exported types say what the component is and show its use.
 
 ## Versions
@@ -44,8 +74,8 @@ One repository is two packages at the same version:
 ```sh
 gofmt -l .
 go vet ./...
-go test ./...
+cd examples && live test ./tests/feature
 npm pack --dry-run
 ```
 
-The tests render `internal/gallery` with `livetest` and `Config{Vite: true}`, since the kit's scripts are TypeScript. A change to a script or the CSS is checked in a real app: install the kit from a packed tarball (`npm pack`, then `npm install <tgz>`; a `file:` link makes Vite resolve the kit's own imports from outside `node_modules`), then run `npm run build` and open the page.
+The example app's feature tests render each component's page with `livetest`. A change to a style is checked in the browser as above.

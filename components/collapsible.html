@@ -1,0 +1,18 @@
+<details class="lu-collapsible" {{ if Open }}open{{ end }}>
+  <summary class="lu-collapsible-trigger">
+    <span class="lu-collapsible-title">{{ if Trigger != "" }}{{ Trigger }}{{ else }}{{ Title }}{{ end }}</span>
+    {{ Chevron }}
+  </summary>
+  <div class="lu-collapsible-content">{{ Children }}</div>
+</details>
+<script setup>
+  // A patch would close what the user opened: keep their choice, and
+  // follow Open only when the server changes it.
+  let open = el.open;
+  let served = !!props.open;
+  el.addEventListener("toggle", () => { open = el.open; });
+  onUpdate(() => {
+    if (!!props.open !== served) open = served = !!props.open;
+    if (el.open !== open) el.open = open;
+  });
+</script>
