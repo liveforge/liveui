@@ -49,6 +49,7 @@ export default ({ el, props, onUpdate, onDestroy }) => {
   const status = panel.querySelector(".lu-combobox-status");
 
   let items = []; // the options shown
+  let whole = null, wholeURL = ""; // with fetch "once", the list loaded and from where
   let active = -1;
   let label_ = ""; // the label of the chosen value
   let timer, request;
@@ -57,12 +58,26 @@ export default ({ el, props, onUpdate, onDestroy }) => {
     return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
   }
   const local = () => props.options || [];
+  // The fields the URL names as {name} (or %7Bname%7D, as a route helper
+  // writes it), and the URL with their values; null while one is empty.
+  const named = /(?:\{|%7b)(\w+)(?:\}|%7d)/gi;
+  const follows = [...new Set([...(props.url || "").matchAll(named)].map((m) => m[1]))];
+  function target() {
+    let empty = false;
+    const url = props.url.replace(named, (_, name) => {
+      const v = select.form?.elements.namedItem(name)?.value ?? "";
+      if (!v) empty = true;
+      return encodeURIComponent(v);
+    });
+    return empty ? null : new URL(url, location.href);
+  }
+  const matches = (o, q) => !q || norm(o.label).includes(q) || norm(o.hint).includes(q);
   const norm = (s) => String(s ?? "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
   // The chosen option's label: from the list, else what the page said.
   function sync() {
     const v = select.value;
-    const o = local().find((o) => o.value === v) || items.find((o) => o.value === v);
+    const o = local().find((o) => o.value === v) || items.find((o) => o.value === v) || whole?.find((o) => o.value === v);
     if (o) label_ = o.label;
     else if (!v) label_ = "";
     else if (props.selected && v === props.value) label_ = props.selected;
@@ -132,11 +147,17 @@ export default ({ el, props, onUpdate, onDestroy }) => {
 
   function filter() {
     const q = norm(search.value.trim());
-    if (!props.url) {
-      items = local().filter((o) => !q || norm(o.label).includes(q) || norm(o.hint).includes(q));
+    const at = props.url && target();
+    if (!props.url || (props.fetch === "once" && whole && at && String(at) === wholeURL)) {
+      items = (props.url ? whole : local()).filter((o) => matches(o, q));
       draw();
       say(items.length ? "" : props.empty || "No results.");
       return;
+    }
+    if (!at) {
+      items = [];
+      draw();
+      return say(props.waiting || "Choose the field above first.");
     }
     clearTimeout(timer);
     say("Searching…", true);
@@ -146,13 +167,20 @@ export default ({ el, props, onUpdate, onDestroy }) => {
   async function load() {
     request?.abort();
     request = new AbortController();
-    const url = new URL(props.url, location.href);
-    url.searchParams.set("q", search.value.trim());
+    const url = target();
+    if (!url) return;
+    const once = props.fetch === "once";
+    if (!once) url.searchParams.set("q", search.value.trim());
     try {
       const res = await fetch(url, { headers: { Accept: "application/json" }, signal: request.signal, credentials: "same-origin" });
       if (!res.ok) throw new Error(res.status);
       const body = await res.json();
       items = (Array.isArray(body) ? body : body.data || []).map((o) => ({ value: String(o.value), label: String(o.label ?? o.value), hint: o.hint }));
+      if (once) {
+        [whole, wholeURL] = [items, String(url)];
+        const q = norm(search.value.trim());
+        items = items.filter((o) => matches(o, q));
+      }
       draw();
       say(items.length ? "" : props.empty || "No results.");
       place();
@@ -257,15 +285,27 @@ export default ({ el, props, onUpdate, onDestroy }) => {
     const first = select.form && [...select.form.elements].find((x) => !x.validity?.valid);
     if (!first || first === select) trigger.focus();
   });
+  // A value set from outside (a script filling the form) shows too.
   select.addEventListener("change", () => {
-    if (!note || note.hidden || !select.validity.valid) return;
-    note.hidden = true;
-    box.classList.remove("lu-input-invalid");
+    if (note && !note.hidden && select.validity.valid) {
+      note.hidden = true;
+      box.classList.remove("lu-input-invalid");
+    }
     sync();
   });
+  // A field the URL names changed: what was chosen belonged to its old
+  // value, so empty the choice (which may empty one that follows this).
+  const followed = (e) => {
+    if (!follows.includes(e.target?.name)) return;
+    whole = null;
+    items = [];
+    if (select.value) choose({ value: "", label: "" });
+  };
+  if (follows.length) select.form?.addEventListener("change", followed);
   // A form reset puts the select back; show it.
   select.form?.addEventListener("reset", () => setTimeout(sync));
   onDestroy(() => {
+    select.form?.removeEventListener("change", followed);
     document.removeEventListener("pointerdown", outside);
     removeEventListener("scroll", reflow, true);
     removeEventListener("resize", reflow);

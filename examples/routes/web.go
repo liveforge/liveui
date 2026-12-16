@@ -28,6 +28,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/dates", livelaravel.Page(&dates.Dates{})).Name("dates")
 	route.Get("/fields", livelaravel.Page(&fields.Fields{})).Name("fields")
 	route.Get("/fields/suppliers", fields.Search).Name("suppliers.search")
+	route.Get("/fields/countries/{country}/cities", fields.Cities).Name("cities.index")
 	route.Get("/display", livelaravel.Page(&display.Display{})).Name("display")
 	route.Get("/actions", livelaravel.Page(&actions.Actions{})).Name("actions")
 	route.Get("/tables", livelaravel.Page(&tables.Tables{})).Name("tables")

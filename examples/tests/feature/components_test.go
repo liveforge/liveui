@@ -185,3 +185,21 @@ func TestTheDataTablePagesSortsAndSearchesOnTheServer(t *testing.T) {
 	}
 	again.AssertSee("26–50")
 }
+
+// A Combobox whose url names another field ({country}) gets its list
+// from that field's value, loaded once and searched in the browser.
+func TestTheCityComboboxFollowsTheCountry(t *testing.T) {
+	page := livetest.Visit(t, tests.New(t).Client, "/fields").AssertOK()
+	page.AssertSee(`&#34;url&#34;:&#34;/fields/countries/%7Bcountry%7D/cities&#34;`).
+		AssertSee(`&#34;fetch&#34;:&#34;once&#34;`).AssertSee(`&#34;waiting&#34;:&#34;Choose where to ship first.&#34;`)
+
+	res := tests.New(t).Client.Get("/fields/countries/tz/cities")
+	res.AssertOK()
+	var got []components.Option
+	if err := json.Unmarshal([]byte(res.Body), &got); err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 7 || got[1].Label != "Dar es Salaam" {
+		t.Errorf("Tanzania's cities: %v", got)
+	}
+}

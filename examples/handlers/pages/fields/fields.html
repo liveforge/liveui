@@ -44,6 +44,8 @@
     <form class="flex flex-col gap-4" @submit="Request">
       <Combobox label="Ship to" name="country" :options="Countries" required />
       <Combobox label="Supplier" name="supplier" url='{{ route "suppliers.search" false }}' placeholder="Find a supplier…" required />
+      <Combobox label="City (follows Ship to)" name="city" url='{{ route "cities.index" "country" "{country}" false }}' fetch="once"
+        waiting="Choose where to ship first." />
       <Input label="Budget" name="budget" type="number" prefix="USD" />
       <Textarea label="What do you need?" name="details" max-length="300" auto-grow help="Quantities, sizes, colours." required />
       <Checkbox name="terms" label="I accept the terms of sale" required />

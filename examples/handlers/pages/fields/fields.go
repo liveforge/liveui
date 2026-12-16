@@ -55,6 +55,23 @@ func Search(r *web.Request) *web.Response {
 	return web.JSON(found)
 }
 
+// Cities answers a Combobox that follows the country: the whole list of
+// the country's cities, which the Combobox searches itself (fetch="once").
+func Cities(r *web.Request) *web.Response {
+	found := []components.Option{}
+	for _, c := range cities[r.PathValue("country")] {
+		found = append(found, components.Option{Value: strings.ToLower(c), Label: c})
+	}
+	return web.JSON(found)
+}
+
+var cities = map[string][]string{
+	"ke": {"Eldoret", "Kisumu", "Mombasa", "Nairobi", "Nakuru"},
+	"tz": {"Arusha", "Dar es Salaam", "Dodoma", "Mbeya", "Mwanza", "Tanga", "Zanzibar"},
+	"gb": {"Birmingham", "Edinburgh", "Leeds", "London", "Manchester"},
+	"nl": {"Amsterdam", "Eindhoven", "Rotterdam", "The Hague", "Utrecht"},
+}
+
 // QuoteForm is the form Request takes.
 type QuoteForm struct {
 	Country  string `json:"country"`

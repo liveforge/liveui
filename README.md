@@ -89,9 +89,17 @@ Without JavaScript it is the browser's own field. With it, it is a text box that
 
 ## Combobox
 
-A searchable select for a list from the database: `label` · `name` · `value` · `:options` (`[]components.Option{Value, Label, Hint}`) or `url` (searched on the server: it gets `?q=` and answers a JSON list of options, or `{data: […]}`) · `selected` (the label of the value, for a `url` list) · `placeholder` · `search` · `empty` · `clearable` · `help` · `required` · `disabled`, and the form's error by itself.
+A searchable select for a list from the database: `label` · `name` · `value` · `:options` (`[]components.Option{Value, Label, Hint}`) or `url` (searched on the server: it gets `?q=` and answers a JSON list of options, or `{data: […]}`) · `fetch` (`search`, the default, asks the server for each search; `once` loads the whole list and searches it in the browser) · `selected` (the label of the value, for a `url` list) · `waiting` · `placeholder` · `search` · `empty` · `clearable` · `help` · `required` · `disabled`, and the form's error by itself.
 
 It is a `<select>` first, so a form sends it with or without JavaScript; the script adds the search box, keyboard and a panel that opens over dialogs.
+
+A `url` can name other fields of the form as `{name}`, so one list follows another: it is asked with their values, shows `waiting` while one is empty, and empties itself when one changes.
+
+```html
+<Combobox label="Country" name="country" :options="Countries" />
+<Combobox label="City" name="city" url='{{ route "cities.index" "country" "{country}" false }}' fetch="once"
+  waiting="Choose the country first." />
+```
 
 ## Checkbox and Switch
 

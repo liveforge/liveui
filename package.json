@@ -1,6 +1,6 @@
 {
   "name": "liveui",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Reusable components for laravel-go-liveview",
   "type": "module",
   "repository": {
