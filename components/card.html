@@ -1,15 +1,13 @@
 <section class="lu-card">
-  {{ if HasHeader }}
-    <header class="lu-card-header">
-      <div class="lu-card-heading">
-        {{ if Header != "" }}{{ Header }}{{ else }}
-          {{ if Title != "" }}<h3 class="lu-card-title">{{ Title }}</h3>{{ end }}
-          {{ if Description != "" }}<p class="lu-card-description">{{ Description }}</p>{{ end }}
-        {{ end }}
-      </div>
-      {{ if Action != "" }}<div class="lu-card-action">{{ Action }}</div>{{ end }}
-    </header>
-  {{ end }}
+  <header :if="HasHeader" class="lu-card-header">
+    <div class="lu-card-heading">
+      {{ if Header != "" }}{{ Header }}{{ else }}
+        <h3 :if='Title != ""' class="lu-card-title">{{ Title }}</h3>
+        <p :if='Description != ""' class="lu-card-description">{{ Description }}</p>
+      {{ end }}
+    </div>
+    <div :if='Action != ""' class="lu-card-action">{{ Action }}</div>
+  </header>
   <div class="lu-card-body{{ Flush ? " lu-card-flush" : "" }}">{{ Children }}</div>
-  {{ if Footer != "" }}<footer class="lu-card-footer">{{ Footer }}</footer>{{ end }}
+  <footer :if='Footer != ""' class="lu-card-footer">{{ Footer }}</footer>
 </section>

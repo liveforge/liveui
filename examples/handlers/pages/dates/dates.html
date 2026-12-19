@@ -33,6 +33,6 @@
       <Input label="Tax year" name="year" type="year" />
       <div><Button type="submit">Book delivery</Button></div>
     </form>
-    {{ if Got != "" }}<p class="font-mono text-xs" data-got>{{ Got }}</p>{{ end }}
+    <p :if='Got != ""' class="font-mono text-xs" data-got>{{ Got }}</p>
   </section>
 </main>

@@ -154,6 +154,14 @@ func TestTheDataTablePagesSortsAndSearchesOnTheServer(t *testing.T) {
 		t.Errorf("the total's cell: %q", got)
 	}
 	page.AssertSee("Canvas tote")
+	// v-slot: the number column reads the cell's index, and a menu in a
+	// column keeps its own slots (its items' icons).
+	if got := page.Find(".lu-data-table tbody tr td").Text(); strings.TrimSpace(got) != "1" {
+		t.Errorf("the first row's number: %q", got)
+	}
+	if n := page.Count(".lu-data-table tbody [data-row-menu] a[role=menuitem] svg"); n != 10 {
+		t.Errorf("row menus with an icon: %d", n)
+	}
 
 	table := page.Find(".lu-data-table").Component()
 	page = table.Call("GoTo", 6)
@@ -161,6 +169,9 @@ func TestTheDataTablePagesSortsAndSearchesOnTheServer(t *testing.T) {
 		t.Errorf("last page: %d rows", n)
 	}
 	page.AssertPushed("patch").AssertSee("51–57")
+	if got := page.Find(".lu-data-table tbody tr td").Text(); strings.TrimSpace(got) != "51" {
+		t.Errorf("the last page's first number: %q", got)
+	}
 
 	page = page.Find(".lu-data-table").Component().Call("SortBy", "total")
 	page = page.Find(".lu-data-table").Component().Call("SortBy", "total")

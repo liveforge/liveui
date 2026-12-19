@@ -1,7 +1,7 @@
 <dialog class="lu-dialog lu-dialog-sm lu-alert-dialog" role="alertdialog" data-backdrop="static">
   <div class="lu-alert-body">
     <h2 class="lu-dialog-title">{{ Title }}</h2>
-    {{ if Children != "" }}<div class="lu-dialog-description">{{ Children }}</div>{{ end }}
+    <div :if='Children != ""' class="lu-dialog-description">{{ Children }}</div>
   </div>
   <footer class="lu-alert-footer">
     <button type="button" class="lu-button lu-button-outline lu-alert-cancel" data-close>{{ Cancel }}</button>

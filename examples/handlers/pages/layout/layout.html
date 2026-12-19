@@ -26,9 +26,7 @@
   <section class="flex flex-col gap-3" data-example="spans">
     <Heading level="3">Spans and starts</Heading>
     <Row gap="sm">
-      {{ for _, n := range Spans() }}
-        <Col :span="n"><div class="rounded-md bg-muted px-2 py-3 text-center text-xs tabular-nums">{{ n }}</div></Col>
-      {{ end }}
+      <Col :for="_, n := range Spans()" :span="n"><div class="rounded-md bg-muted px-2 py-3 text-center text-xs tabular-nums">{{ n }}</div></Col>
       <Col span="4" start="5"><div class="rounded-md border border-dashed px-2 py-3 text-center text-xs">span 4, start 5</div></Col>
     </Row>
   </section>

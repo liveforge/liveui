@@ -180,12 +180,12 @@ The frame of a table searched, sorted and paged on the server: a search box, hea
     <Button size="sm" @click="New">New order</Button>
   </slot:toolbar>
 
-  <slot:column key="customer" label="Customer" sortable as="o">
+  <slot:column key="customer" label="Customer" sortable v-slot="{ row: o }">
     <div class="font-medium">{{ o.Customer }}</div>
   </slot:column>
   <slot:column key="city" label="City" sortable></slot:column>
-  <slot:column key="total" label="Total" sortable numeric as="o">{{ o.Amount() }}</slot:column>
-  <slot:column label="Status" as="o"><Badge :tone="o.Tone()">{{ o.Status }}</Badge></slot:column>
+  <slot:column key="total" label="Total" sortable numeric v-slot="{ row: o }">{{ o.Amount() }}</slot:column>
+  <slot:column label="Status" v-slot="{ row: o }"><Badge :tone="o.Tone()">{{ o.Status }}</Badge></slot:column>
 
   <slot:empty>
     <Empty title="No orders match" description="Try another customer, product or city." />
@@ -193,7 +193,7 @@ The frame of a table searched, sorted and paged on the server: a search box, hea
 </DataTable>
 ```
 
-- **Columns** are `<slot:column>` tags: `key` (what `sortable` sorts by), `label`, `sortable`, `numeric` (right-aligned), `class`, and the cell as the content, with the row named by `as`. A column left empty shows the row's field named by `key` (`unit_price` is `UnitPrice`). Columns can come from Go instead: `:columns` with a `[]components.Column{Key, Label, Sortable, Numeric}`.
+- **Columns** are `<slot:column>` tags: `key` (what `sortable` sorts by), `label`, `sortable`, `numeric` (right-aligned), `class`, and the cell as the content. The content takes what it needs of the cell with `v-slot`: `{ row }` (the row of `:rows`), `{ index }` (its place on the page, so `Query.Offset() + index + 1` numbers it) and `{ last }`, renamed as `{ row: o }`. `as="o"` still names the row, and is deprecated. A column left empty shows the row's field named by `key` (`unit_price` is `UnitPrice`). Columns can come from Go instead: `:columns` with a `[]components.Column{Key, Label, Sortable, Numeric}`.
 - **Rows**: `:rows` is a slice the table draws a `<tr>` for each, from its columns. Without it, the owner draws the `<tr>`s as the default slot.
 - **Slots**: `<slot:header>` holds the title (or pass `title` and `description` for the plain one), `<slot:toolbar>` the buttons beside it, `<slot:empty>` what shows with no rows (by default `empty-title` and `empty-text`), and `<slot:footer>` replaces the "Showing 1–10 of 57 orders" line; rows per page and the pager stay.
 - **Props**: `:query` (`components.TableQuery`: search, sort, desc, page, per page) · `total` · `searchable` · `placeholder` · `noun` (made plural in the summary) · `sizes`. `components.QueryOf(url.Values)` and `query.Values()` keep it in the URL; the example's Tables page is the reference.

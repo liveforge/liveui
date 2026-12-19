@@ -2,11 +2,11 @@
   <header class="lu-dialog-header">
     <div class="lu-dialog-heading">
       <h2 class="lu-dialog-title">{{ Title }}</h2>
-      {{ if Description != "" }}<p class="lu-dialog-description">{{ Description }}</p>{{ end }}
+      <p :if='Description != ""' class="lu-dialog-description">{{ Description }}</p>
     </div>
     <button type="button" class="lu-dialog-close" data-close aria-label="Close">{{ Cross }}</button>
   </header>
   <div class="lu-dialog-body">{{ Children }}</div>
-  {{ if Footer != "" }}<footer class="lu-dialog-footer">{{ Footer }}</footer>{{ end }}
+  <footer :if='Footer != ""' class="lu-dialog-footer">{{ Footer }}</footer>
 </dialog>
 <script setup src="./dialog.js"></script>

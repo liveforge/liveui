@@ -3,7 +3,9 @@
     import Badge from "github.com/liveforge/liveui/components"
     import Button from "github.com/liveforge/liveui/components"
     import DataTable from "github.com/liveforge/liveui/components"
+    import DropdownMenu from "github.com/liveforge/liveui/components"
     import Empty from "github.com/liveforge/liveui/components"
+    import MenuLink from "github.com/liveforge/liveui/components"
   </script>
 
   <a class="lu-link text-sm" href='{{ route "home" false }}'>← Components</a>
@@ -20,14 +22,23 @@
       <Button size="sm">New order</Button>
     </slot:toolbar>
 
-    <slot:column key="customer" label="Customer" sortable as="o">
+    <slot:column label="#" class="w-px tabular-nums text-muted-foreground" v-slot="{ index }">{{ Query.Offset() + index + 1 }}</slot:column>
+    <slot:column key="customer" label="Customer" sortable v-slot="{ row: o }">
       <div class="font-medium">{{ o.Customer }}</div>
       <div class="text-xs text-muted-foreground tabular-nums">#{{ o.ID }}</div>
     </slot:column>
     <slot:column key="product" label="Product" sortable></slot:column>
     <slot:column key="city" label="City" sortable></slot:column>
-    <slot:column key="total" label="Total" sortable numeric as="o">{{ o.Amount() }}</slot:column>
-    <slot:column label="Status" as="o"><Badge :tone="o.Tone()">{{ o.Status }}</Badge></slot:column>
+    <slot:column key="total" label="Total" sortable numeric v-slot="{ row: o }">{{ o.Amount() }}</slot:column>
+    <slot:column label="Status" v-slot="{ row: o }"><Badge :tone="o.Tone()">{{ o.Status }}</Badge></slot:column>
+    <slot:column label="" class="w-px" v-slot="{ row: o }">
+      <DropdownMenu label="Actions" variant="ghost" size="sm" align="end" data-row-menu>
+        <MenuLink href="#order-{{ o.ID }}">
+          <slot:icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/></svg></slot:icon>
+          Invoice #{{ o.ID }}
+        </MenuLink>
+      </DropdownMenu>
+    </slot:column>
 
     <slot:empty>
       <Empty title="No orders match" description="Try another customer, product or city." />

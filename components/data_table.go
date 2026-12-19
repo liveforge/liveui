@@ -17,21 +17,31 @@ import (
 // Column is a column of a DataTable. A sortable one asks to sort by Key;
 // Numeric aligns it and its cells to the right. Columns come from Go
 // (:columns) or are written in the template, one <slot:column> each,
-// whose content draws the column's cell for a row of :rows:
+// whose content draws the column's cell, taking what it needs of the
+// Cell with v-slot:
 //
 //	<DataTable :rows="Orders" :query="Query" :total="Total" @query="Load">
-//	  <slot:column key="customer" label="Customer" sortable as="o">{{ o.Customer }}</slot:column>
-//	  <slot:column key="total" label="Total" sortable numeric as="o">{{ o.Amount() }}</slot:column>
+//	  <slot:column key="no" label="#" v-slot="{ index }">{{ Query.Offset() + index + 1 }}</slot:column>
+//	  <slot:column key="customer" label="Customer" sortable v-slot="{ row }">{{ row.Customer }}</slot:column>
+//	  <slot:column key="total" label="Total" sortable numeric v-slot="{ row: o }">{{ o.Amount() }}</slot:column>
 //	</DataTable>
 //
 // A column written without content shows the row's field named by Key.
 type Column struct {
-	Key      string         `json:"key"`
-	Label    string         `json:"label"`
-	Sortable bool           `json:"sortable,omitempty"`
-	Numeric  bool           `json:"numeric,omitempty"`
-	Class    string         `json:"class,omitempty"`
-	Cell     live.Slot[any] `json:"-"`
+	Key      string          `json:"key"`
+	Label    string          `json:"label"`
+	Sortable bool            `json:"sortable,omitempty"`
+	Numeric  bool            `json:"numeric,omitempty"`
+	Class    string          `json:"class,omitempty"`
+	Cell     live.Slot[Cell] `json:"-"`
+}
+
+// Cell is what a column's slot passes its content: the row of :rows it
+// draws, its index on the page, and whether it is the page's last.
+type Cell struct {
+	Row   any  `live:"row"`
+	Index int  `live:"index"`
+	Last  bool `live:"last"`
 }
 
 // TableQuery is what a DataTable asks its owner to load: the search, the
@@ -269,13 +279,15 @@ func (d *DataTable) Items() []any {
 	return out
 }
 
-// CellOf draws a column's cell for row: its slot, else the row's field
-// (or method) named by the column's Key.
-func (d *DataTable) CellOf(c Column, row any) (template.HTML, error) {
+// CellOf draws a column's cell for row, the i-th of the page: its slot,
+// given a Cell, else the row's field (or method) named by the column's
+// Key.
+func (d *DataTable) CellOf(c Column, row any, i int) (template.HTML, error) {
 	if c.Cell.Given() {
 		// A tag written empty (<slot:column key="city"></slot:column>)
 		// shows the field, as one left out does.
-		if h, err := c.Cell.Render(row); err != nil || !blank(string(h)) {
+		last := i == reflect.ValueOf(d.Rows).Len()-1
+		if h, err := c.Cell.Render(Cell{Row: row, Index: i, Last: last}); err != nil || !blank(string(h)) {
 			return h, err
 		}
 	}

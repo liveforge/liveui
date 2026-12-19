@@ -1,5 +1,5 @@
 <span class="{{ Classes }}">
-  {{ if Dot }}<span class="lu-badge-dot" aria-hidden="true"></span>{{ end }}
+  <span :if="Dot" class="lu-badge-dot" aria-hidden="true"></span>
   {{ if Icon != "" }}{{ Icon }}{{ end }}
   {{ Children }}
 </span>

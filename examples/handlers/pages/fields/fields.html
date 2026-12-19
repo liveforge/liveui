@@ -52,6 +52,6 @@
       <Switch name="updates" label="Send me updates on this request" />
       <div><Button type="submit">Request a quote</Button></div>
     </form>
-    {{ if Got != "" }}<p class="rounded-md bg-secondary p-3 font-mono text-xs" data-got>{{ Got }}</p>{{ end }}
+    <p :if='Got != ""' class="rounded-md bg-secondary p-3 font-mono text-xs" data-got>{{ Got }}</p>
   </section>
 </main>

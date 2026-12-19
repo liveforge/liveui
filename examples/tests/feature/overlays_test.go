@@ -64,6 +64,10 @@ func TestTheMenuAndTabsRender(t *testing.T) {
 	if page.Count(".lu-menu .lu-menu-danger") != 1 || page.Count(".lu-menu [role=menuitem][disabled]") != 1 {
 		t.Error("the danger and disabled items")
 	}
+	// Each item's own <slot:icon>, inside the DropdownMenu's children.
+	if n := page.Count(".lu-menu [role=menuitem] svg"); n != 3 {
+		t.Errorf("items with an icon: %d", n)
+	}
 	page.Call("Duplicate").AssertSee("duplicated")
 
 	if page.Count(".lu-tabs-line [role=tabpanel]") != 4 || page.Count(".lu-tabs-segment [role=tabpanel]") != 3 {

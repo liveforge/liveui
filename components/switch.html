@@ -15,10 +15,10 @@
       {{ if and $msg .InputID }}aria-describedby="{{ InputID }}-note"{{ end }}
     >
     <span class="lu-check-text">
-      <span class="lu-check-label">{{ Label }}{{ Children }}{{ if Required }}<span class="lu-required" aria-hidden="true">*</span>{{ end }}</span>
-      {{ if Description != "" }}<span class="lu-check-description">{{ Description }}</span>{{ end }}
+      <span class="lu-check-label">{{ Label }}{{ Children }}<span :if="Required" class="lu-required" aria-hidden="true">*</span></span>
+      <span :if='Description != ""' class="lu-check-description">{{ Description }}</span>
     </span>
   </label>
-  {{ if $msg }}<p class="lu-field-error" {{ if $.InputID }}id="{{ $.InputID }}-note"{{ end }} role="alert">{{ $msg }}</p>{{ end }}
+  <p :if="$msg" class="lu-field-error" {{ if $.InputID }}id="{{ $.InputID }}-note"{{ end }} role="alert">{{ $msg }}</p>
 
 </div>
