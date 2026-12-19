@@ -1,7 +1,5 @@
 {{ $msg := .Message (error .Name .Bag) }}<div class="lu-field lu-combobox-field">
-  {{ if Label != "" }}
-    <label class="lu-label" {{ if InputID != "" }}for="{{ InputID }}"{{ end }}>{{ Label }}{{ if Required }}<span class="lu-required" aria-hidden="true">*</span>{{ end }}</label>
-  {{ end }}
+  <label :if='Label != ""' class="lu-label" {{ if InputID != "" }}for="{{ InputID }}"{{ end }}>{{ Label }}<span :if="Required" class="lu-required" aria-hidden="true">*</span></label>
   <div class="lu-input lu-combobox{{ Disabled ? " lu-input-disabled" : "" }}{{ if $msg }} lu-input-invalid{{ end }}">
     <select
       attrs
@@ -14,7 +12,7 @@
       {{ if and (.Note $msg) .InputID }}aria-describedby="{{ InputID }}-note"{{ end }}
     >
       <option value="">{{ Placeholder }}</option>
-      {{ for _, o := range Choices }}<option value="{{ o.Value }}" {{ if o.Value == Value }}selected{{ end }}>{{ o.Label }}</option>{{ end }}
+      <option :for="_, o := range Choices" value="{{ o.Value }}" {{ if o.Value == Value }}selected{{ end }}>{{ o.Label }}</option>
     </select>
     <!-- The script owns these: patches leave them (lv-ignore). -->
     <button type="button" class="lu-combobox-trigger" lv-ignore></button>

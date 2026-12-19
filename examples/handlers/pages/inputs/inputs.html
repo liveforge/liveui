@@ -32,6 +32,6 @@
       <Input label="Email" name="email" type="email" help="We'll send the receipt here." />
       <div><Button type="submit">Send receipt</Button></div>
     </form>
-    {{ if Sent != "" }}<p class="text-sm" data-sent>Sent to {{ Sent }}</p>{{ end }}
+    <p :if='Sent != ""' class="text-sm" data-sent>Sent to {{ Sent }}</p>
   </section>
 </main>

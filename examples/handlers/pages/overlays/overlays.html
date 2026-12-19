@@ -21,17 +21,17 @@
   <header class="flex items-center justify-between gap-4" data-example="menu">
     <div>
       <h1 class="text-xl font-semibold">Order #1042</h1>
-      <p class="text-sm text-muted-foreground" data-product>{{ Product }}{{ if Deleted }} · <Badge tone="danger">Deleted</Badge>{{ end }}</p>
+      <p class="text-sm text-muted-foreground" data-product>{{ Product }}<template :if="Deleted"> · <Badge tone="danger">Deleted</Badge></template></p>
     </div>
     <div class="flex gap-2">
       <Button variant="outline" data-edit @click="Edit">Edit</Button>
       <DropdownMenu label="More" align="end">
         <MenuLabel>Order #1042</MenuLabel>
-        <MenuItem @click="Duplicate" shortcut="⌘D">Duplicate</MenuItem>
-        <MenuLink href="#invoice">Download invoice</MenuLink>
+        <MenuItem @click="Duplicate" shortcut="⌘D"><slot:icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></slot:icon>Duplicate</MenuItem>
+        <MenuLink href="#invoice"><slot:icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/></svg></slot:icon>Download invoice</MenuLink>
         <MenuItem disabled>Refund (paid by card)</MenuItem>
         <MenuSeparator />
-        <MenuItem tone="danger" @click="AskDelete">Delete</MenuItem>
+        <MenuItem tone="danger" @click="AskDelete"><slot:icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></slot:icon>Delete</MenuItem>
       </DropdownMenu>
     </div>
   </header>
@@ -52,7 +52,7 @@
     </Tabs>
   </section>
 
-  {{ if len(Log) > 0 }}<ul class="font-mono text-xs" data-log>{{ for _, l := range Log }}<li>{{ l }}</li>{{ end }}</ul>{{ end }}
+  <ul :if="len(Log) > 0" class="font-mono text-xs" data-log><li :for="_, l := range Log">{{ l }}</li></ul>
 
   <Dialog :open="Editing">
     <slot:title>Edit order</slot:title>

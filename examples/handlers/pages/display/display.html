@@ -65,7 +65,7 @@
       <Table caption="Orders this quarter.">
         <thead><tr><th>Country</th><th class="lu-num">Orders</th><th class="lu-num">Shipped</th><th>Status</th></tr></thead>
         <tbody>
-          {{ for _, r := range Sales }}<tr><td class="font-medium">{{ r.Country }}</td><td class="lu-num">{{ r.Orders }}</td><td class="lu-num">{{ r.Shipped }}</td><td><Badge :tone="r.Tone">{{ r.Status }}</Badge></td></tr>{{ end }}
+          <tr :for="_, r := range Sales"><td class="font-medium">{{ r.Country }}</td><td class="lu-num">{{ r.Orders }}</td><td class="lu-num">{{ r.Shipped }}</td><td><Badge :tone="r.Tone">{{ r.Status }}</Badge></td></tr>
         </tbody>
       </Table>
     </Card>

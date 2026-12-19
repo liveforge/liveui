@@ -1,11 +1,9 @@
 <section class="lu-toaster lu-toaster-{{ Position }}" aria-label="Notifications" lv-ignore>
   <ol class="lu-toasts" aria-live="polite" aria-relevant="additions">
-    {{ if Flash != "" }}
-      <li class="lu-toast lu-tone-{{ FlashTone }}" data-flash>
-        <div class="lu-toast-body"><p class="lu-toast-title">{{ Flash }}</p></div>
-        <button type="button" class="lu-toast-close" aria-label="Dismiss">×</button>
-      </li>
-    {{ end }}
+    <li :if='Flash != ""' class="lu-toast lu-tone-{{ FlashTone }}" data-flash>
+      <div class="lu-toast-body"><p class="lu-toast-title">{{ Flash }}</p></div>
+      <button type="button" class="lu-toast-close" aria-label="Dismiss">×</button>
+    </li>
   </ol>
 </section>
 <script setup>
