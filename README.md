@@ -27,12 +27,14 @@ In the app's stylesheet, after Tailwind:
 @import "liveui/css";
 ```
 
-Import a component in a template by its package and name, and the package once in Go so it registers:
+Import components in a template by their package, in braces as Vue writes it (or one per line: `import Button from "…"`), and the package once in Go so it registers:
 
 ```html
 <script setup>
-  import Button from "github.com/liveforge/liveui/components"
-  import Input from "github.com/liveforge/liveui/components"
+  import {
+    Button,
+    Input
+  } from "github.com/liveforge/liveui/components"
 </script>
 
 <form @submit="Save">

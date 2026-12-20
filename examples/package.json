@@ -29,7 +29,7 @@
     "devDependencies": {
         "@types/node": "^22.13.5",
         "concurrently": "^10.0.6",
-        "laravel-go-liveview": "github:liveforge/laravel-go-liveview#v0.19.0",
+        "laravel-go-liveview": "github:liveforge/laravel-go-liveview#v0.21.4",
         "laravel-vite-plugin": "^3.2.0",
         "liveui": "file:..",
         "vite-plus": "1.8.0"
