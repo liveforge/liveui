@@ -13,6 +13,7 @@ import (
 // (Escape too) closes it, and the action emits "confirm" to the caller,
 // whose handler does the work while the button spins, then closes it.
 // A danger tone makes the action red. A click outside does nothing.
+// @close runs the caller's handler when the user cancels.
 //
 //	<AlertDialog :open="Deleting" tone="danger" action="Delete order" @confirm="Delete">
 //	  <slot:title>Delete order #1042?</slot:title>
@@ -46,6 +47,13 @@ func (a *AlertDialog) Confirm(ctx context.Context) error {
 	}
 	a.Open.Set(false)
 	return nil
+}
+
+// Close is the script's when the user cancels and the caller has
+// @close: it closes, and emits "close" to the caller.
+func (a *AlertDialog) Close(ctx context.Context) error {
+	a.Open.Set(false)
+	return live.Emit(ctx, "close")
 }
 
 // ActionClasses are the action button's: Button's, red for danger.

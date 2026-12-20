@@ -19,7 +19,9 @@ type Overlays struct {
 	Product string
 	// Form is what the dialog shows: the order, then what was sent, so a
 	// failed save keeps it.
-	Form    ProductForm
+	Form ProductForm
+	// Saved is the last form saved, which a discarded edit goes back to.
+	Saved   ProductForm `live:"-"`
 	Deleted bool
 	Log     []string
 }
@@ -27,6 +29,7 @@ type Overlays struct {
 func (o *Overlays) Mount(ctx context.Context) error {
 	o.Product = "Canvas tote"
 	o.Form = ProductForm{Product: o.Product, Country: "de"}
+	o.Saved = o.Form
 	o.Tab.Set("details")
 	return nil
 }
@@ -46,8 +49,19 @@ func (o *Overlays) Save(ctx context.Context, f ProductForm) error {
 		return live.Invalid("product", "Name the product.")
 	}
 	o.Product = f.Product
+	o.Saved = f
 	o.Log = append(o.Log, fmt.Sprintf("saved product=%q country=%s ships=%s", f.Product, f.Country, f.Ships))
 	return live.Send(ctx, components.Toast{Title: "Order updated", Tone: components.Success})
+}
+
+// Discard is the edit dialog's @close: the user closed it without saving
+// (Escape, ×, Cancel), so what they typed, or a failed save and its
+// errors, is dropped.
+func (o *Overlays) Discard(ctx context.Context) error {
+	o.Form = o.Saved
+	live.ResetErrors(ctx, "Save")
+	o.Log = append(o.Log, "edit discarded")
+	return nil
 }
 
 // Delete is the AlertDialog's confirm.

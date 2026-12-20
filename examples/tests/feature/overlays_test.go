@@ -86,3 +86,29 @@ func TestTheMenuAndTabsRender(t *testing.T) {
 	page.AssertSee(`tab “details”`)
 	page.Call("ShowHistory").AssertSee(`tab “history”`)
 }
+
+func TestClosingTheDialogDiscardsTheEdit(t *testing.T) {
+	page := livetest.Visit(t, tests.New(t).Client, "/overlays").SetRef("editing", true)
+	// The caller has @close, so the dialog's script knows to tell it.
+	if !strings.Contains(page.Find("dialog.lu-dialog").Attr("data-lv-props"), `"$on":["close"]`) {
+		t.Fatalf("the dialog doesn't know its @close is handled: %s", page.Find("dialog.lu-dialog").Attr("data-lv-props"))
+	}
+	page = page.Submit("Save", url.Values{"product": {" "}, "country": {"jp"}})
+	page.AssertInvalid("product")
+
+	// Escape, ×, or Cancel: the script runs the dialog's Close.
+	page = page.Find("dialog.lu-dialog").Component().Call("Close")
+	if page.Count("dialog.lu-dialog") != 0 || page.Ref("editing") != false {
+		t.Fatal("the dialog stayed after closing")
+	}
+	page.AssertSee("edit discarded")
+
+	// Opened again, it shows the order, not the failed save.
+	page = page.SetRef("editing", true)
+	if page.Find("#lu-input-product").Attr("value") != "Canvas tote" || page.Find("#lu-combobox-country option[selected]").Attr("value") != "de" {
+		t.Error("the discarded edit came back")
+	}
+	if strings.Contains(page.Find("dialog.lu-dialog").Text(), "Name the product") || page.Count(".lu-input-invalid") != 0 {
+		t.Error("the failed save's error came back")
+	}
+}

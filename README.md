@@ -107,7 +107,7 @@ A `url` can name other fields of the form as `{name}`, so one list follows anoth
 
 ## Dialog
 
-`:open` (a page script's `ref`, or a `live.State[bool]`: it shows while true) · `size` sm, md (default), lg, xl, full · `backdrop` static (default: a click outside only nudges it), close · `<slot:title>`, `<slot:description>`, the body as its children, buttons in `<slot:footer>`. Escape, its × and any `data-close` button set the State false where its owner holds it, so there is no close handler to write. It won't close while a form in it is sending, and gives the focus back to what opened it. On small screens it is a sheet from the bottom.
+`:open` (a page script's `ref`, or a `live.State[bool]`: it shows while true) · `size` sm, md (default), lg, xl, full · `backdrop` static (default: a click outside only nudges it), close · `<slot:title>`, `<slot:description>`, the body as its children, buttons in `<slot:footer>`. Escape, its × and any `data-close` button set the State false where its owner holds it, so there is no close handler to write. `@close="Discard"` runs your handler when the user closes it that way, not when you set `:open` false yourself: to reset a form, or note that they cancelled. It won't close while a form in it is sending, and gives the focus back to what opened it. It is centred on every screen.
 
 With a page script the dialog opens and closes in the browser, without a round trip; the form still goes to Go:
 
@@ -131,7 +131,7 @@ Held in Go instead, `:open="Editing"` takes a `live.State[bool]` field, and `@su
 
 ## AlertDialog
 
-A yes-or-no question before something that can't be undone: `:open` · `tone` neutral, danger (a red button) · `action` ("Continue") · `cancel` ("Cancel") · `<slot:title>` · the text as its children · `@confirm`. Its button runs `@confirm` with a spinner and closes it; Cancel and Escape only close it. Like Dialog's, `:open` takes a ref (`<MenuItem @click="deleting = true">`, `<AlertDialog :open="deleting">`), and closing writes it.
+A yes-or-no question before something that can't be undone: `:open` · `tone` neutral, danger (a red button) · `action` ("Continue") · `cancel` ("Cancel") · `<slot:title>` · the text as its children · `@confirm`. Its button runs `@confirm` with a spinner and closes it; Cancel and Escape close it, and run `@close` when given. Like Dialog's, `:open` takes a ref (`<MenuItem @click="deleting = true">`, `<AlertDialog :open="deleting">`), and closing writes it.
 
 ## DropdownMenu
 

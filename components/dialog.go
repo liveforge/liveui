@@ -1,6 +1,7 @@
 package components
 
 import (
+	"context"
 	"html/template"
 
 	live "github.com/liveforge/laravel-go-liveview"
@@ -16,13 +17,18 @@ import (
 // holds it, so the caller writes no Close handler and no {{ if }}. It stays
 // open while a form in it is posting.
 //
-//	<Dialog :open="Editing">
+// @close runs the caller's handler when the user closes it that way (not
+// when the caller sets :open false itself): to reset a form, or note that
+// they cancelled. Without @close a dialog bound to a ref closes in the
+// browser, without a round trip.
+//
+//	<Dialog :open="Editing" @close="Discard">
 //	  <slot:title>Edit product</slot:title>
 //	  …
 //	  <slot:footer><Button variant="outline" data-close>Cancel</Button><Button type="submit" form="product">Save</Button></slot:footer>
 //	</Dialog>
 type Dialog struct {
-	live.Component
+	live.LiveComponent
 	Open        live.State[bool] `live:",show"`
 	Size        DialogSize       `default:"md"`
 	Backdrop    Backdrop         `default:"static"`
@@ -32,8 +38,8 @@ type Dialog struct {
 	Footer      live.Node
 }
 
-// DialogSize is how wide a Dialog is on a large screen; on a phone it
-// takes the width and rises from the bottom.
+// DialogSize is how wide a Dialog is at most; on a phone it takes the
+// width less a margin.
 type DialogSize string
 
 const (
@@ -57,5 +63,12 @@ const (
 )
 
 func (Backdrop) Values() []Backdrop { return []Backdrop{StaticBackdrop, CloseBackdrop} }
+
+// Close is the script's when the user closes the dialog and the caller
+// has @close: it closes, and emits "close" to the caller.
+func (d *Dialog) Close(ctx context.Context) error {
+	d.Open.Set(false)
+	return live.Emit(ctx, "close")
+}
 
 func (d *Dialog) Cross() template.HTML { return icon.SVG("x", "") }
