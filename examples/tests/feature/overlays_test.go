@@ -1,6 +1,7 @@
 package feature
 
 import (
+	"net/url"
 	"strings"
 	"testing"
 
@@ -15,42 +16,48 @@ func TestTheDialogEditsTheOrderAndKeepsWhatWasSentOnAnError(t *testing.T) {
 	if page.Count("dialog.lu-dialog") != 0 {
 		t.Fatal("a dialog is drawn before it opens")
 	}
-	page = page.Find("[data-edit]").Click()
+	// Edit's @click="editing = true" runs in the browser: set the ref.
+	page = page.SetRef("editing", true)
 	if page.Count("dialog.lu-dialog.lu-dialog-md") != 1 {
-		t.Fatal("Edit didn't open the dialog")
+		t.Fatal("the editing ref didn't open the dialog")
 	}
 	page.AssertSee("Edit order")
+	if page.Find("#lu-input-product").Attr("value") != "Canvas tote" {
+		t.Error("the dialog doesn't show the order")
+	}
 
-	form := "#edit-order"
-	page = page.Find("#lu-input-product").Fill(" ").
-		Find("#lu-combobox-country").Fill("ke").
-		Find(form).Submit()
+	// The form's @submit="save" is the script's, which sends the form
+	// with await Save(ctx): the fields, as @submit="Save" would.
+	page = page.Submit("Save", url.Values{"product": {" "}, "country": {"ke"}})
 	page.AssertInvalid("product").AssertSee("Name the product.")
 	if page.Find("#lu-combobox-country option[selected]").Attr("value") != "ke" {
 		t.Error("the country sent was lost on the error")
 	}
 
-	page = page.Find("#lu-input-product").Fill("Linen shirt").Find(form).Submit()
+	page = page.Submit("Save", url.Values{"product": {"Linen shirt"}, "country": {"ke"}})
 	page.AssertSent(components.Toast{Title: "Order updated", Tone: components.Success})
-	if page.Count("dialog.lu-dialog") != 0 {
-		t.Error("the dialog stayed after saving")
-	}
 	if !strings.Contains(page.Find("[data-product]").Text(), "Linen shirt") || !strings.Contains(page.Find("[data-log]").Text(), "country=ke") {
 		t.Error("the save didn't reach the page")
+	}
+	// The script closes the dialog once Save succeeds.
+	if page.SetRef("editing", false).Count("dialog.lu-dialog") != 0 {
+		t.Error("the dialog stayed after closing")
 	}
 }
 
 func TestTheAlertDialogConfirmsBeforeDeleting(t *testing.T) {
 	page := livetest.Visit(t, tests.New(t).Client, "/overlays")
-	page = page.Call("AskDelete")
+	// The menu's Delete is @click="deleting = true", the browser's.
+	page = page.SetRef("deleting", true)
 	if page.Count("dialog.lu-alert-dialog[role=alertdialog]") != 1 {
 		t.Fatal("the alert didn't open")
 	}
 	if page.Count(".lu-alert-dialog .lu-button-destructive") != 1 || page.Count(".lu-alert-dialog [data-close]") == 0 {
 		t.Error("the alert's buttons")
 	}
+	// Its Confirm sets its Open from Go, which writes the page's ref.
 	page = page.Find(".lu-alert-dialog").Component().Call("Confirm")
-	if page.Count("dialog.lu-alert-dialog") != 0 {
+	if page.Count("dialog.lu-alert-dialog") != 0 || page.Ref("deleting") != false {
 		t.Error("the alert stayed after confirming")
 	}
 	page.AssertSee("Deleted")

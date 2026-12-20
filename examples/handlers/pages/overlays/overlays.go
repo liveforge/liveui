@@ -11,12 +11,12 @@ import (
 )
 
 // Overlays shows Dialog, AlertDialog, DropdownMenu and Tabs on one order.
+// Whether a dialog is open is the page script's (editing, deleting):
+// it opens and closes in the browser, without a round trip.
 type Overlays struct {
 	live.LiveComponent
-	Editing  live.State[bool]
-	Deleting live.State[bool]
-	Tab      live.State[string]
-	Product  string
+	Tab     live.State[string]
+	Product string
 	// Form is what the dialog shows: the order, then what was sent, so a
 	// failed save keeps it.
 	Form    ProductForm
@@ -26,13 +26,8 @@ type Overlays struct {
 
 func (o *Overlays) Mount(ctx context.Context) error {
 	o.Product = "Canvas tote"
-	o.Tab.Set("details")
-	return nil
-}
-
-func (o *Overlays) Edit(ctx context.Context) error {
 	o.Form = ProductForm{Product: o.Product, Country: "de"}
-	o.Editing.Set(true)
+	o.Tab.Set("details")
 	return nil
 }
 
@@ -43,21 +38,16 @@ type ProductForm struct {
 	Ships   string `json:"ships"`
 }
 
-// Save keeps the dialog open with the error in place, or closes it.
+// Save is the edit form's, from the script's await Save(ctx): an error
+// keeps the dialog open with it in place; the script closes it otherwise.
 func (o *Overlays) Save(ctx context.Context, f ProductForm) error {
 	o.Form = f
 	if strings.TrimSpace(f.Product) == "" {
 		return live.Invalid("product", "Name the product.")
 	}
 	o.Product = f.Product
-	o.Editing.Set(false)
 	o.Log = append(o.Log, fmt.Sprintf("saved product=%q country=%s ships=%s", f.Product, f.Country, f.Ships))
 	return live.Send(ctx, components.Toast{Title: "Order updated", Tone: components.Success})
-}
-
-func (o *Overlays) AskDelete(ctx context.Context) error {
-	o.Deleting.Set(true)
-	return nil
 }
 
 // Delete is the AlertDialog's confirm.
