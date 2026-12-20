@@ -1,13 +1,7 @@
-// Package liveui is a kit of components for laravel-go-liveview. They
-// are in the components package, and the examples package shows each one.
+// Package liveui moved into liveview: its components are
+// github.com/liveforge/laravel-go-liveview/ui, released with the engine
+// at one version.
 //
-// Import a component in a template by its Go package and name:
-//
-//	<script setup>
-//	import Button from "github.com/liveforge/liveui/components"
-//	</script>
-//
-// and import the package once in Go (a blank import is enough), so it
-// registers. Its styles come from the npm package of the same repository:
-// @import "liveui/css" in the app's stylesheet.
+// Deprecated: require github.com/liveforge/laravel-go-liveview alone;
+// laravel live:upgrade moves an app across.
 package liveui

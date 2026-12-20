@@ -1,7 +1,7 @@
 {
   "name": "liveui",
-  "version": "0.4.0",
-  "description": "Reusable components for laravel-go-liveview",
+  "version": "0.7.0",
+  "description": "Deprecated: liveui is liveview's ui package now (laravel-go-liveview/ui/css).",
   "type": "module",
   "repository": {
     "type": "git",
@@ -16,11 +16,13 @@
     "./css/theme.css": {
       "style": "./css/theme.css",
       "default": "./css/theme.css"
-    },
-    "./live-kit.json": "./live-kit.json"
+    }
   },
   "peerDependencies": {
     "laravel-go-liveview": "*",
     "tailwindcss": "^4"
-  }
+  },
+  "files": [
+    "css/"
+  ]
 }
