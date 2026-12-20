@@ -91,7 +91,7 @@ Without JavaScript it is the browser's own field. With it, it is a text box that
 
 A searchable select for a list from the database: `label` · `name` · `value` · `:options` (`[]components.Option{Value, Label, Hint}`) or `url` (searched on the server: it gets `?q=` and answers a JSON list of options, or `{data: […]}`) · `fetch` (`search`, the default, asks the server for each search; `once` loads the whole list and searches it in the browser) · `selected` (the label of the value, for a `url` list) · `waiting` · `placeholder` · `search` · `empty` · `clearable` · `help` · `required` · `disabled`, and the form's error by itself.
 
-It is a `<select>` first, so a form sends it with or without JavaScript; the script adds the search box, keyboard and a panel that opens over dialogs.
+It is a `<select>` first, so a form sends it with or without JavaScript; the script adds the search box, keyboard and a panel that opens over dialogs. `@change="Pick"` runs a handler when the user picks an option, with the field's value as on any `<select>`.
 
 A `url` can name other fields of the form as `{name}`, so one list follows another: it is asked with their values, shows `waiting` while one is empty, and empties itself when one changes.
 
@@ -103,7 +103,7 @@ A `url` can name other fields of the form as `{name}`, so one list follows anoth
 
 ## Checkbox and Switch
 
-`label` (or the label as children) · `description` · `name` · `value` · `checked` · `required` · `disabled`, and the form's error by itself. Checkbox also takes `indeterminate`; Switch is a checkbox with `role="switch"`.
+`label` (or the label as children) · `description` · `name` · `value` · `checked` · `required` · `disabled`, and the form's error by itself. Checkbox also takes `indeterminate`; Switch is a checkbox with `role="switch"`. `@change="Compact"` lands on the `<input>`, so a Switch can save a setting as it flips.
 
 ## Dialog
 
@@ -139,13 +139,13 @@ A yes-or-no question before something that can't be undone: `:open` · `tone` ne
 
 ## Tabs
 
-`:value` (a `live.State[string]`: the page hears which tab is open and can switch it) or a plain `value` · `variant` line (default), segment. Its children are `TabPanel`s: `value`, `label`, `count`, `disabled`. Without JavaScript the panels show one under the other, each under its heading.
+`:value` (a `live.State[string]`: the page hears which tab is open and can switch it) or a plain `value` · `variant` line (default), segment · `@select="LoadTab"`: your handler gets the tab's value (`func (p *Orders) LoadTab(ctx context.Context, tab string) error`) when the user switches tabs, not when you set `:value`. Its children are `TabPanel`s: `value`, `label`, `count`, `disabled`. Without JavaScript the panels show one under the other, each under its heading.
 
 Needs liveview v0.20.0 or later: a plain `value` fills the State, and a kit's scripts are shipped.
 
 ## Collapsible
 
-A section that opens and closes, a `<details>`: `title` or `<slot:trigger>` · `open` (the server can open or close it; what the user opened stays) · the content as children.
+A section that opens and closes, a `<details>`: `title` or `<slot:trigger>` · `open` (the server can open or close it; what the user opened stays), or `:open` with a `live.State[bool]` or a page script's ref, which the user's opening writes · `@toggle="LoadHistory"`: your handler gets whether it is now open (`func (p *Orders) LoadHistory(ctx context.Context, open bool) error`), to load its content the first time · the content as children.
 
 ## Badge
 

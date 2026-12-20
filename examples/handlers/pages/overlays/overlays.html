@@ -54,7 +54,7 @@
     </Tabs>
     <p class="text-xs text-muted-foreground" data-tab>The page holds tab “{{ Tab }}”.</p>
     <div><Button variant="ghost" size="sm" @click="ShowHistory">Show history from the server</Button></div>
-    <Tabs value="week" variant="segment">
+    <Tabs value="week" variant="segment" @select="Period">
       <TabPanel value="day" label="Today"><p>12 orders</p></TabPanel>
       <TabPanel value="week" label="This week"><p>84 orders</p></TabPanel>
       <TabPanel value="month" label="This month"><p>301 orders</p></TabPanel>

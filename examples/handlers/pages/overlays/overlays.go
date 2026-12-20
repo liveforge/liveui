@@ -76,6 +76,12 @@ func (o *Overlays) Duplicate(ctx context.Context) error {
 	return nil
 }
 
+// Period is the segment Tabs' @select: the period the user picked.
+func (o *Overlays) Period(ctx context.Context, period string) error {
+	o.Log = append(o.Log, "period="+period)
+	return nil
+}
+
 // ShowHistory switches the tab from the server.
 func (o *Overlays) ShowHistory(ctx context.Context) error {
 	o.Tab.Set("history")

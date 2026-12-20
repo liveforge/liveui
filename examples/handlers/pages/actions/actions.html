@@ -40,6 +40,10 @@
       <p class="text-muted-foreground">The server opened this. What you open yourself stays open while the page updates.</p>
     </Collapsible>
     <div><Button variant="outline" size="sm" @click="ToggleRules">Toggle rules from the server</Button></div>
+    <Collapsible title="Order history (loads when opened)" @toggle="History" data-order-history>
+      <p :if="len(Events) == 0" class="text-muted-foreground">Loading…</p>
+      <ul :else class="ml-5 list-disc space-y-1 text-muted-foreground" data-history><li :for="_, e := range Events">{{ e }}</li></ul>
+    </Collapsible>
   </section>
 
   <section class="flex flex-col gap-3" data-example="tooltips">

@@ -16,7 +16,7 @@
     <Checkbox name="news" label="Email me about new products" description="At most one email a week." checked />
     <Checkbox name="some" label="Some categories" indeterminate />
     <Checkbox name="off" label="Disabled" disabled />
-    <Switch name="dark" label="Compact tables" description="Tighter rows on every list." />
+    <Switch name="dark" label="Compact tables" description="Tighter rows on every list." @change="Compact" />
     <Switch name="on" label="On and disabled" checked disabled />
   </section>
 
@@ -34,7 +34,7 @@
 
   <section class="flex flex-col gap-4" data-example="combobox">
     <h2 class="text-sm font-semibold text-muted-foreground">Combobox</h2>
-    <Combobox label="Country (local list)" name="country_demo" :options="Countries" value="ke" clearable />
+    <Combobox label="Country (local list)" name="country_demo" :options="Countries" value="ke" clearable @change="Pick" />
     <Combobox label="Supplier (searched on the server)" name="supplier_demo" url='{{ route "suppliers.search" false }}' value="102" selected="Fabrikam Goods" />
     <Combobox label="Disabled" name="locked" :options="Countries" value="tz" disabled />
   </section>

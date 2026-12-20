@@ -5,14 +5,4 @@
   </summary>
   <div class="lu-collapsible-content">{{ Children }}</div>
 </details>
-<script setup>
-  // A patch would close what the user opened: keep their choice, and
-  // follow Open only when the server changes it.
-  let open = el.open;
-  let served = !!props.open;
-  el.addEventListener("toggle", () => { open = el.open; });
-  onUpdate(() => {
-    if (!!props.open !== served) open = served = !!props.open;
-    if (el.open !== open) el.open = open;
-  });
-</script>
+<script setup src="./collapsible.js"></script>

@@ -98,4 +98,20 @@ func (f *Fields) Request(ctx context.Context, q QuoteForm) error {
 	return nil
 }
 
+// Compact is the Switch's @change: a checkbox sends whether it's on.
+func (f *Fields) Compact(ctx context.Context, v struct {
+	Dark bool `json:"dark"`
+}) error {
+	f.Got = fmt.Sprintf("compact=%t", v.Dark)
+	return nil
+}
+
+// Pick is the Combobox's @change: the option the user picked.
+func (f *Fields) Pick(ctx context.Context, v struct {
+	Country string `json:"country_demo"`
+}) error {
+	f.Got = "country=" + v.Country
+	return nil
+}
+
 func (f *Fields) Countries() []components.Option { return Countries }

@@ -14,6 +14,8 @@ type Actions struct {
 	live.LiveComponent
 	View  string
 	Rules bool
+	// Events are the order's history, loaded the first time it's opened.
+	Events []string
 }
 
 func (a *Actions) Show(ctx context.Context, view string) error {
@@ -31,6 +33,15 @@ func (a *Actions) Fail(ctx context.Context) error {
 
 func (a *Actions) Note(ctx context.Context) error {
 	return live.Send(ctx, components.Toast{Title: "Draft saved"})
+}
+
+// History is the history Collapsible's @toggle: the first opening
+// loads it.
+func (a *Actions) History(ctx context.Context, open bool) error {
+	if open && a.Events == nil {
+		a.Events = []string{"Placed on 2 May", "Paid by card", "Packed in Berlin"}
+	}
+	return nil
 }
 
 // ToggleRules opens or closes the rules from the server.
