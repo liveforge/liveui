@@ -1,4 +1,4 @@
 github.com/coder/websocket v1.8.16 h1:3u7G2/C4IF5ncN2CgWFzJDxi6r2YcAkrH4iuhW9Ufwo=
 github.com/coder/websocket v1.8.16/go.mod h1:slZlZ2RCpBuY7SoXP2ua+STdhFHqyi8S9HbNrP06H18=
-github.com/liveforge/laravel-go-liveview v0.21.2 h1:lZ8C6xqTxS51cVlpiY9HKddnyWWNtR3QOUnxhtDuuyM=
-github.com/liveforge/laravel-go-liveview v0.21.2/go.mod h1:9XEiedu6xws8rfyqDxuQfW0BmTFyBUcgGbJGcho2Wns=
+github.com/liveforge/laravel-go-liveview v0.21.3 h1:YaQsj1bffvnoUqQxQn4frXoeM4Xwk4oW6w1vyxBzhqc=
+github.com/liveforge/laravel-go-liveview v0.21.3/go.mod h1:9XEiedu6xws8rfyqDxuQfW0BmTFyBUcgGbJGcho2Wns=
