@@ -63,7 +63,7 @@
 
   <ul :if="len(Log) > 0" class="font-mono text-xs" data-log><li :for="_, l := range Log">{{ l }}</li></ul>
 
-  <Dialog :open="editing">
+  <Dialog :open="editing" @close="Discard">
     <slot:title>Edit order</slot:title>
     <slot:description>Changes reach the customer by email.</slot:description>
     <form id="edit-order" class="flex flex-col gap-4" @submit="save">

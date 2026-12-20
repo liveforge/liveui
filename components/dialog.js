@@ -1,7 +1,7 @@
 // The browser side of Dialog and AlertDialog: opens the <dialog> as a
 // modal and, on Escape, a [data-close] button or (with
 // data-backdrop="close") a click outside, closes it and calls close, which
-// sets its open State false.
+// sets its open State false, or, when the caller has @close, runs Close.
 
 // A dialog stays open while something in it works (a form posting).
 const working = (dialog) => dialog.querySelector('form[aria-busy="true"], [aria-busy="true"]') !== null;
@@ -67,12 +67,14 @@ export function show(dialog) {
 }
 
 // The setup of Dialog and AlertDialog.
-export default ({ el, set, onMount, onUpdate }) => {
+export default ({ el, set, push, listens, onMount, onUpdate }) => {
   // What opened it gets the focus back once it's gone; an item of a menu
   // that has closed hands it to the menu's button.
   const opener = document.activeElement;
   onMount(() => {
-    openDialog(el, () => set("open", false));
+    // Closed in the browser already; Close tells the caller (one round
+    // trip), else the State is written where it's held.
+    openDialog(el, () => (listens("close") ? push("Close") : set("open", false)));
     return () => {
       const to = opener?.closest?.(".lu-menu")?.querySelector(".lu-menu-trigger") || opener;
       if (to?.isConnected && !document.activeElement?.closest("dialog[open]")) to.focus({ preventScroll: true });
