@@ -107,19 +107,31 @@ A `url` can name other fields of the form as `{name}`, so one list follows anoth
 
 ## Dialog
 
-`:open` (a `live.State[bool]`: it shows while true) · `size` sm, md (default), lg, xl, full · `backdrop` static (default: a click outside only nudges it), close · `<slot:title>`, `<slot:description>`, the body as its children, buttons in `<slot:footer>`. Escape, its × and any `data-close` button set the State false where its owner holds it, so there is no close handler to write. It won't close while a form in it is sending, and gives the focus back to what opened it. On small screens it is a sheet from the bottom.
+`:open` (a page script's `ref`, or a `live.State[bool]`: it shows while true) · `size` sm, md (default), lg, xl, full · `backdrop` static (default: a click outside only nudges it), close · `<slot:title>`, `<slot:description>`, the body as its children, buttons in `<slot:footer>`. Escape, its × and any `data-close` button set the State false where its owner holds it, so there is no close handler to write. It won't close while a form in it is sending, and gives the focus back to what opened it. On small screens it is a sheet from the bottom.
+
+With a page script the dialog opens and closes in the browser, without a round trip; the form still goes to Go:
 
 ```html
-<Dialog :open="Editing">
+<script setup>
+  const editing = ref(false)
+  async function save(ctx) {
+    if (!(await Save(ctx))) editing.value = false   // stays open with the errors otherwise
+  }
+</script>
+
+<Button @click="editing = true">Edit</Button>
+<Dialog :open="editing">
   <slot:title>Edit order</slot:title>
-  <form id="edit-order" @submit="Save">…</form>
+  <form id="edit-order" @submit="save">…</form>
   <slot:footer><Button type="submit" form="edit-order">Save</Button></slot:footer>
 </Dialog>
 ```
 
+Held in Go instead, `:open="Editing"` takes a `live.State[bool]` field, and `@submit="Save"` sets it false.
+
 ## AlertDialog
 
-A yes-or-no question before something that can't be undone: `:open` · `tone` neutral, danger (a red button) · `action` ("Continue") · `cancel` ("Cancel") · `<slot:title>` · the text as its children · `@confirm`. Its button runs `@confirm` with a spinner and closes it; Cancel and Escape only close it.
+A yes-or-no question before something that can't be undone: `:open` · `tone` neutral, danger (a red button) · `action` ("Continue") · `cancel` ("Cancel") · `<slot:title>` · the text as its children · `@confirm`. Its button runs `@confirm` with a spinner and closes it; Cancel and Escape only close it. Like Dialog's, `:open` takes a ref (`<MenuItem @click="deleting = true">`, `<AlertDialog :open="deleting">`), and closing writes it.
 
 ## DropdownMenu
 
