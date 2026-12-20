@@ -11,7 +11,7 @@ import (
 
 // The templates beside this package's components.
 //
-//go:embed *.html combobox.js date_picker.js dialog.js dropdown_menu.js tabs.js
+//go:embed *.html collapsible.js combobox.js date_picker.js dialog.js dropdown_menu.js tabs.js
 var _liveFiles embed.FS
 
 var (

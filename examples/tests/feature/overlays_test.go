@@ -85,6 +85,14 @@ func TestTheMenuAndTabsRender(t *testing.T) {
 	}
 	page.AssertSee(`tab “details”`)
 	page.Call("ShowHistory").AssertSee(`tab “history”`)
+
+	// The segment tabs have @select: the script sends the user's pick to
+	// Select, which tells the page.
+	if props := page.Find(".lu-tabs-segment").Attr("data-lv-props"); !strings.Contains(props, `"$on":["select"]`) {
+		t.Fatalf("the tabs don't know their @select is handled: %s", props)
+	}
+	page = page.Find(".lu-tabs-segment").Component().Call("Select", map[string]any{"value": "month"})
+	page.AssertSee("period=month")
 }
 
 func TestClosingTheDialogDiscardsTheEdit(t *testing.T) {

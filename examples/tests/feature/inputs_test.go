@@ -65,3 +65,11 @@ func TestAnInputShowsItsHandlersError(t *testing.T) {
 		t.Error("still invalid")
 	}
 }
+
+// @change on a field component lands on its <input> or <select>, so the
+// page hears the user's change as from a plain field.
+func TestFieldsTakeChangeHandlers(t *testing.T) {
+	page := livetest.Visit(t, tests.New(t).Client, "/fields").AssertOK()
+	page.Find("#lu-switch-dark").Check().AssertSee("compact=true")
+	page.Find("#lu-combobox-country_demo").Fill("jp").AssertSee("country=jp")
+}

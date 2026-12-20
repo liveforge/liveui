@@ -1,6 +1,8 @@
 // Tabs: builds the tab row from the panels' labels, shows the chosen
-// panel, and writes the choice to the value State where it's bound.
-export default ({ el, props, set, onUpdate }) => {
+// panel, and writes the choice to the value State where it's bound, or,
+// when the caller has @select, runs Select, which writes it and tells
+// the caller.
+export default ({ el, props, set, push, listens, onUpdate }) => {
   const list = el.querySelector(":scope > .lu-tab-list");
   const uid = "lu-tabs-" + Math.random().toString(36).slice(2, 9);
   const panels = () => [...el.querySelectorAll(":scope > .lu-tab-panel")];
@@ -49,6 +51,7 @@ export default ({ el, props, set, onUpdate }) => {
     current = value;
     build();
     if (focus) list.querySelector(`[data-tab="${CSS.escape(value)}"]`)?.focus();
+    if (listens("select")) return push("Select", { value });
     // Bound to a State, the page hears it; a plain value stays the tab's own.
     try {
       set("value", value);

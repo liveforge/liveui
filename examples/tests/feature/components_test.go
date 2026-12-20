@@ -214,3 +214,18 @@ func TestTheCityComboboxFollowsTheCountry(t *testing.T) {
 		t.Errorf("Tanzania's cities: %v", got)
 	}
 }
+
+func TestTheCollapsibleTellsItsCallerWhenTheUserOpensIt(t *testing.T) {
+	page := livetest.Visit(t, tests.New(t).Client, "/actions")
+	// The caller has @toggle, so the script sends the user's opening to Toggle.
+	if props := page.Find("details[data-order-history]").Attr("data-lv-props"); !strings.Contains(props, `"$on":["toggle"]`) {
+		t.Fatalf("the collapsible doesn't know its @toggle is handled: %s", props)
+	}
+	if page.Count("[data-history] li") != 0 {
+		t.Fatal("the history loaded before it was opened")
+	}
+	page = page.Find("details[data-order-history]").Component().Call("Toggle", map[string]any{"open": true})
+	if page.Count("[data-history] li") != 3 || page.Count("details[data-order-history][open]") != 1 {
+		t.Fatal("opening didn't load the history, or closed it")
+	}
+}
