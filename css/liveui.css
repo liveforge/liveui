@@ -1,19 +1,6 @@
-/* liveui's styles. Import after Tailwind in the app's stylesheet:
+/* Deprecated: liveui's styles are liveview's now. Import
  *
- *   @import "tailwindcss";
- *   @import "liveui/css";
+ *   @import "laravel-go-liveview/ui/css";
  *
- * They use the shadcn colour tokens (background, foreground, primary,
- * secondary, muted, border, input, ring, destructive and their -foreground pairs).
- * An app without them imports "liveui/css/theme.css" first. */
-
-@source "../components";
-
-@import "./components/button.css";
-@import "./components/input.css";
-@import "./components/date-picker.css";
-@import "./components/display.css";
-@import "./components/forms.css";
-@import "./components/actions.css";
-@import "./components/overlays.css";
-@import "./components/layout.css";
+ * laravel live:upgrade rewrites this import. */
+@import "laravel-go-liveview/ui/css";
